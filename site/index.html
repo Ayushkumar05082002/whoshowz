@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>whoShowz — the weekly gatherings turning strangers into friends</title>
+  <meta name="description" content="Weekly personality-matched meetups that pair you with five strangers you'll actually click with. No bios, no swiping — just show up.">
+  <meta name="theme-color" content="#1B9FF5">
+  <meta property="og:title" content="whoShowz — your “i should go out more” era starts here">
+  <meta property="og:description" content="Five strangers. One table. Matched on vibe, not photos. No bios, no swiping — just show up.">
+  <meta property="og:image" content="assets/img/dinner.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%231B9FF5'/%3E%3Cg stroke='%23F4F83A' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M24 9v30M9 24h30M13.4 13.4l21.2 21.2M34.6 13.4 13.4 34.6'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,600;1,9..144,700&family=Inter+Tight:ital,wght@0,400..900;1,700..900&display=swap">
+  <link rel="preload" as="image" href="assets/img/crowd-sky.jpg">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<!-- ============ icon + doodle sprite ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-ast" viewBox="0 0 48 48"><g stroke="currentColor" stroke-width="7" stroke-linecap="round"><path d="M24 5v38M5 24h38M10.6 10.6l26.8 26.8M37.4 10.6 10.6 37.4"/></g></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6L12 3Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m8.6 12 2.4 2.4 4.4-4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.7 5.3 2.7 8.3 9 9-6.3.7-8.3 2.7-9 9-.7-6.3-2.7-8.3-9-9 6.3-.7 8.3-2.7 9-9Z" fill="currentColor"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.3s-7.6-4.5-7.6-10.2A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.2-7.6 10.2Z"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="d-spark" viewBox="0 0 70 60"><path d="M8 46l19-5M14 19l17 15M39 5l-1 23" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></symbol>
+</svg>
+
+<!-- ============ nav ============ -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="logo" href="#top" id="logo" aria-label="whoShowz — back to top">
+      <svg class="logo-mark" aria-hidden="true"><use href="#i-ast"/></svg>
+      <span class="logo-word"><span>who</span><b>Showz</b></span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#how">How it works</a>
+      <a href="#why">Why us</a>
+      <a href="#receipts">Receipts</a>
+      <a href="#cities">Cities</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="pill pill-neon" href="#join" data-magnet>Save my seat</a>
+      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+</header>
+
+<div class="menu" id="menu" aria-hidden="true">
+  <nav aria-label="Mobile">
+    <a href="#how" style="--i:0">how it works</a>
+    <a href="#why" style="--i:1">why us</a>
+    <a href="#receipts" style="--i:2">the receipts</a>
+    <a href="#cities" style="--i:3">cities</a>
+    <a href="#faq" style="--i:4">faq</a>
+    <a href="#join" class="menu-cta" style="--i:5">save my seat →</a>
+  </nav>
+  <p class="menu-foot">no bios. no swiping. no planning. <b>you just show up.</b></p>
+</div>
+
+<main>
+
+<!-- ============ hero ============ -->
+<section class="hero" id="top">
+  <div class="clouds" aria-hidden="true"></div>
+
+  <div class="hero-photo">
+    <img src="assets/img/crowd-sky.jpg" width="586" height="963" alt="Two friends laughing and reaching toward the camera under a bright blue sky" fetchpriority="high">
+
+    <div class="float st-upside" data-depth="18" aria-hidden="true"><div class="bob"><img src="assets/img/sticker-upside.jpg" alt=""></div></div>
+
+    <div class="float chip-wrap c3" data-depth="14"><div class="chip chip-ink bob">
+      <span class="faces" aria-hidden="true">
+        <img src="assets/img/sticker-laugh.jpg" alt="" style="object-position:72% 55%">
+        <img src="assets/img/dinner.jpg" alt="" style="object-position:52% 58%">
+        <img src="assets/img/street.jpg" alt="" style="object-position:66% 36%">
+      </span>
+      <span><b>84% came back</b><small>for round two. you're next.</small></span>
+    </div></div>
+
+    <div class="float chip-wrap c1" data-depth="26"><div class="chip chip-neon bob b3">
+      <span class="chip-ic"><svg><use href="#i-spark"/></svg></span>
+      <span><b>97% table match</b><small>vibe-checked</small></span>
+    </div></div>
+    <div class="float chip-wrap c2" data-depth="-20"><div class="chip chip-white bob b2">
+      <span class="chip-ic"><svg><use href="#i-shield"/></svg></span>
+      <span><b>venue verified</b><small>safe &amp; public</small></span>
+    </div></div>
+  </div>
+
+  <div class="wrap hero-inner">
+    <p class="live-tag"><span class="pulse" aria-hidden="true"></span> now seating at MUJ <span class="sep">✱</span> gurgaon next</p>
+
+    <h1 class="hero-title" aria-label="The weekly gatherings turning strangers into friends">
+      <span class="ln" aria-hidden="true"><span class="wd" style="--i:0">The</span> <span class="wd" style="--i:1">weekly</span></span>
+      <span class="ln" aria-hidden="true"><span class="wd" style="--i:2">gatherings</span></span>
+      <span class="ln" aria-hidden="true"><span class="wd" style="--i:3">turning</span> <span class="wd" style="--i:4">strangers</span></span>
+      <span class="ln" aria-hidden="true"><span class="wd" style="--i:5">into</span> <span class="nowrap"><span class="wd" style="--i:6">friends</span><span class="eyes wd" style="--i:7"><span class="eye"><i></i></span><span class="eye"><i></i></span></span></span></span>
+    </h1>
+
+    <p class="hero-sub">five strangers. one table. matched on <em class="serif">vibe, not photos</em> — no bios, no swiping, no small talk that dies in four messages.</p>
+
+    <div class="hero-ctas">
+      <a class="cta-loop" href="#join" data-magnet>
+        <svg class="cta-ticks" aria-hidden="true"><use href="#d-spark"/></svg>
+        <svg class="cta-oval" viewBox="0 0 420 150" aria-hidden="true" preserveAspectRatio="none"><path pathLength="1" d="M372 34C318 10 182 4 92 22 34 34 6 62 16 92c12 36 96 52 196 48 106-4 186-28 196-64 7-26-28-44-86-52"/></svg>
+        <span class="pill pill-neon pill-xl">Find your group <svg class="ic"><use href="#i-arrow"/></svg></span>
+      </a>
+      <a class="link-quiet" href="#how"><span>61 seconds, explained</span> <svg class="ic"><use href="#i-down"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ crossing tapes ============ -->
+<div class="tapes" aria-hidden="true">
+  <div class="tape tape-ink"><div class="track">
+    <span>matched on vibe, not photos</span><i>✱</i><span>five strangers</span><i>✱</i><span>one table</span><i>✱</i><span>made for india</span><i>✱</i>
+    <span>matched on vibe, not photos</span><i>✱</i><span>five strangers</span><i>✱</i><span>one table</span><i>✱</i><span>made for india</span><i>✱</i>
+  </div></div>
+  <div class="tape tape-neon"><div class="track">
+    <span>no bios</span><i>✱</i><span>no swiping</span><i>✱</i><span>no planning</span><i>✱</i><span>you just show up</span><i>✱</i>
+    <span>no bios</span><i>✱</i><span>no swiping</span><i>✱</i><span>no planning</span><i>✱</i><span>you just show up</span><i>✱</i>
+  </div></div>
+</div>
+
+<!-- ============ the short version ============ -->
+<section class="short sky">
+  <div class="clouds c-soft" aria-hidden="true"></div>
+  <svg class="deco deco-sparks" aria-hidden="true"><use href="#d-spark"/></svg>
+  <svg class="deco deco-swirl draw" viewBox="0 0 300 200" aria-hidden="true" data-reveal><path pathLength="1" d="M296 22C214 30 64 88 32 138c-15 24 28 36 92 25 72-12 138-40 172-58"/></svg>
+
+  <div class="wrap">
+    <p class="eyebrow" data-reveal><svg aria-hidden="true"><use href="#d-spark"/></svg>the short version</p>
+    <p class="statement" data-words>WhoShowz is the weekly ritual where strangers become <em class="serif">your people.</em> we vibe-match five of them to your table, pick the spot, and start the group chat — across campuses, metros, and the tier-2 towns every other app forgot.</p>
+    <p class="nolist" data-reveal>no bios. no swiping. no planning.
+      <span class="hl">you just show up.
+        <svg class="swoosh draw" viewBox="0 0 320 34" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M6 22C80 10 190 4 314 9"/><path pathLength="1" d="M54 29c70-6 150-8 210-6"/></svg>
+      </span>
+    </p>
+  </div>
+</section>
+
+<!-- ============ how it works ============ -->
+<section class="how" id="how">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="eyebrow" data-reveal><svg aria-hidden="true"><use href="#d-spark"/></svg>how it works</p>
+      <h2 class="h2" data-reveal>from hello to <em class="serif">your people</em></h2>
+      <p class="lead" data-reveal>four steps. one unforgettable table.</p>
+    </header>
+
+    <ol class="steps">
+      <!-- 01 -->
+      <li class="step step-neon" style="--i:0">
+        <div class="step-text">
+          <span class="step-num">01</span>
+          <h3>take the vibe quiz</h3>
+          <p>zero cringe. your humour, values and vibe — no bio to write, no photos to stress over.</p>
+        </div>
+        <div class="step-ui">
+          <div class="ui ui-dark tilt-a">
+            <div class="ui-top"><span class="ui-label"><svg><use href="#i-spark"/></svg> vibe quiz</span><span class="ui-bar"><i></i></span></div>
+            <p class="ui-q">your humour, in one tap:</p>
+            <div class="ui-opts">
+              <span>dry &amp; deadpan</span>
+              <span class="on">memes, unhinged ones <svg><use href="#i-check"/></svg></span>
+              <span>laughs before the punchline</span>
+            </div>
+            <div class="ui-foot"><span><svg><use href="#i-x"/></svg> no bio</span><span><svg><use href="#i-x"/></svg> no photos</span><span><svg><use href="#i-x"/></svg> no swiping</span></div>
+          </div>
+        </div>
+      </li>
+
+      <!-- 02 -->
+      <li class="step step-white" style="--i:1">
+        <div class="step-text">
+          <span class="step-num">02</span>
+          <h3>get your table</h3>
+          <p>we build it — five compatible strangers, balanced on energy, age and language. and we tell you exactly <em class="serif">why</em> you matched.</p>
+        </div>
+        <div class="step-ui">
+          <div class="table-viz" data-reveal>
+            <div class="tbl"><span>your<br>table</span></div>
+            <span class="seat you" style="--a:270deg">you</span>
+            <span class="seat" style="--a:330deg">A</span>
+            <span class="seat" style="--a:30deg">R</span>
+            <span class="seat" style="--a:90deg">M</span>
+            <span class="seat" style="--a:150deg">K</span>
+            <span class="seat" style="--a:210deg">S</span>
+          </div>
+          <div class="why-card">
+            <p class="why-title">why you matched</p>
+            <div class="why-tags"><span><svg><use href="#i-check"/></svg> humour</span><span><svg><use href="#i-check"/></svg> values</span><span><svg><use href="#i-check"/></svg> energy</span><span><svg><use href="#i-check"/></svg> language</span></div>
+          </div>
+        </div>
+      </li>
+
+      <!-- 03 -->
+      <li class="step step-sky" style="--i:2">
+        <div class="step-text">
+          <span class="step-num">03</span>
+          <h3>just show up</h3>
+          <p>₹49–99 over UPI locks your seat. the venue drops 12 hours before. walk into a table that's expecting you.</p>
+        </div>
+        <div class="step-ui">
+          <div class="notifs">
+            <div class="notif" data-reveal style="--d:0ms"><span class="n-ic n-neon"><svg><use href="#i-check"/></svg></span><div><b>seat locked</b><small>paid via UPI · one tap</small></div><em>now</em></div>
+            <div class="notif notif-big" data-reveal style="--d:120ms"><span class="n-ic n-ink"><svg><use href="#i-pin"/></svg></span><div><b>venue drops in</b><span class="countdown" id="countdown">12:00:00</span></div></div>
+            <div class="notif" data-reveal style="--d:240ms"><span class="n-ic n-sky"><svg><use href="#i-spark"/></svg></span><div><b>whoShowz started “your table”</b><small>group chat · 6 members</small></div><em>2m</em></div>
+          </div>
+        </div>
+      </li>
+
+      <!-- 04 -->
+      <li class="step step-ink" style="--i:3">
+        <div class="step-text">
+          <span class="step-num">04</span>
+          <h3>keep the good ones</h3>
+          <p>once the night winds down, tap who you clicked with. when the spark runs both ways, we line you up again — another table or a <em class="serif">blind date for two.</em></p>
+        </div>
+        <div class="step-ui">
+          <div class="ui ui-light tilt-b" id="clicked">
+            <p class="ui-q">who did you click with?</p>
+            <p class="ui-hint">tap a heart — go on, try it</p>
+            <ul class="click-list">
+              <li><span class="av" style="--c:#F4F83A">A</span><span class="nm">Ananya</span><button class="heart" aria-pressed="false" aria-label="Clicked with Ananya" data-name="Ananya"><svg><use href="#i-heart"/></svg></button></li>
+              <li><span class="av" style="--c:#1B9FF5">R</span><span class="nm">Rohan</span><button class="heart" aria-pressed="false" aria-label="Clicked with Rohan" data-name="Rohan"><svg><use href="#i-heart"/></svg></button></li>
+              <li><span class="av" style="--c:#0B0B0C;--t:#fff">M</span><span class="nm">Meera</span><button class="heart" aria-pressed="false" aria-label="Clicked with Meera" data-name="Meera"><svg><use href="#i-heart"/></svg></button></li>
+            </ul>
+            <div class="mutual" role="status" aria-live="polite"><span class="mutual-tag">it's mutual ✨</span><span class="mutual-txt">see you at round two.</span></div>
+          </div>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ why us ============ -->
+<section class="why sky" id="why">
+  <div class="clouds" aria-hidden="true"></div>
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="eyebrow" data-reveal><svg aria-hidden="true"><use href="#d-spark"/></svg>why us</p>
+      <h2 class="h2" data-reveal>what makes it <em class="serif">work</em></h2>
+    </header>
+
+    <div class="why-grid">
+      <article class="pcard" data-reveal style="--rot:-2.2deg">
+        <div class="pcard-media" data-tilt>
+          <img src="assets/img/dinner.jpg" alt="Five friends raising glasses over dinner" loading="lazy" width="900" height="1200">
+          <span class="sticker s-neon">why-you-matched ✓</span>
+        </div>
+        <p class="pc-kick">the match</p>
+        <h3>matched on <em class="serif">who you are</em></h3>
+        <p>a quick vibe quiz — your humour, your values, your energy. then we build a table that actually clicks, and tell you why.</p>
+        <ul class="chips"><li>vibe quiz</li><li>balanced tables</li><li>why-you-matched</li><li>zero photos judged</li></ul>
+      </article>
+
+      <article class="pcard pcard-mid" data-reveal style="--rot:1.8deg">
+        <div class="pcard-media" data-tilt>
+          <img src="assets/img/patio.jpg" alt="Four friends laughing over drinks at an outdoor table" loading="lazy" width="1400" height="933">
+          <span class="sticker s-white"><svg><use href="#i-shield"/></svg> verified</span>
+        </div>
+        <p class="pc-kick">non-negotiable</p>
+        <h3>safety isn't a <em class="serif">setting</em></h3>
+        <p>built safe from table #1, not bolted on later. every member verified, every venue public and pre-checked.</p>
+        <ul class="chips"><li>verified members</li><li>public venues</li><li>women-only tables</li></ul>
+      </article>
+
+      <article class="pcard" data-reveal style="--rot:-1.4deg">
+        <div class="pcard-media" data-tilt>
+          <img src="assets/img/street.jpg" alt="Friends walking down a city street at night, one smiling back at the camera" loading="lazy" width="900" height="1326">
+          <span class="sticker s-ink">mutual? ✨</span>
+        </div>
+        <p class="pc-kick">the good part</p>
+        <h3>keep the <em class="serif">good ones</em></h3>
+        <p>hand-picked venues, icebreakers that actually work — and after, tap who you clicked with. mutual? we bring you back together.</p>
+        <ul class="chips"><li>curated venues</li><li>icebreakers</li><li>after-parties</li><li>re-pairing</li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ the receipts ============ -->
+<section class="receipts" id="receipts">
+  <div class="wrap">
+    <header class="sec-head sec-head-row">
+      <div>
+        <p class="eyebrow" data-reveal><svg aria-hidden="true"><use href="#d-spark"/></svg>the receipts</p>
+        <h2 class="h2" data-reveal>we ran the dinners <em class="serif">before the app</em></h2>
+      </div>
+      <p class="lead" data-reveal>six test-run tables. real strangers, real numbers — and nine group chats still alive.</p>
+    </header>
+
+    <div class="bento">
+      <div class="tile t-neon" data-reveal>
+        <span class="num"><span data-count="6">6</span></span>
+        <p><b>dinners hosted</b> in three weeks</p>
+      </div>
+      <div class="tile t-photo" data-reveal>
+        <img src="assets/img/dancefloor.jpg" alt="A crowd dancing at an after-party" loading="lazy" width="900" height="1349">
+        <p class="t-cap">after-parties <i>✱</i> re-pairing <i>✱</i> round two</p>
+      </div>
+      <div class="tile t-sky" data-reveal>
+        <span class="num"><span data-count="84">84</span>%</span>
+        <p><b>came back</b> for a second table</p>
+      </div>
+      <div class="tile t-white" data-reveal>
+        <span class="num"><span data-count="38">38</span></span>
+        <p><b>strangers</b> now actual friends</p>
+      </div>
+      <div class="tile t-line" data-reveal>
+        <span class="num"><span data-count="9">9</span></span>
+        <p><b>group chats</b> still alive</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ group chat ============ -->
+<section class="chat-sec sky" id="voices">
+  <div class="clouds c-soft" aria-hidden="true"></div>
+  <div class="wrap">
+    <header class="sec-head center">
+      <p class="eyebrow" data-reveal><svg aria-hidden="true"><use href="#d-spark"/></svg>no, really</p>
+      <h2 class="h2" data-reveal>straight from the <em class="serif">group chats</em></h2>
+    </header>
+
+    <div class="chat-stage">
+      <figure class="chat-photo cp-l" data-reveal aria-hidden="true"><img src="assets/img/sticker-laugh.jpg" alt="" loading="lazy"></figure>
+      <figure class="chat-photo cp-r" data-reveal aria-hidden="true"><img src="assets/img/sticker-upside.jpg" alt="" loading="lazy"></figure>
+
+      <div class="chat" id="chat">
+        <div class="chat-head">
+          <div class="chat-avs" aria-hidden="true"><span style="--c:#F4F83A">A</span><span style="--c:#fff">R</span><span style="--c:#0B0B0C;--t:#fff">M</span></div>
+          <div><b>your table 🍽️</b><small>6 members · started by whoShowz</small></div>
+        </div>
+        <div class="chat-body" role="list">
+          <p class="sys" role="listitem">whoShowz created this chat · venue drops in 12 hrs</p>
+          <div class="msg" role="listitem">
+            <span class="who">Ananya <small>· Gurgaon</small></span>
+            came alone, left with a group chat that's <mark>still active a month later</mark>. did not see that coming.
+          </div>
+          <div class="msg" role="listitem">
+            <span class="who">Rohan <small>· Gurgaon</small></span>
+            <mark>closer friends here than in a year of lectures</mark>.
+          </div>
+          <div class="msg" role="listitem">
+            <span class="who">Meera <small>· MUJ</small></span>
+            was nervous about strangers. the <mark>women-only table</mark> made it the easiest yes ever.
+          </div>
+          <div class="msg me" role="listitem">ok i'm in. save my seat 👀</div>
+          <div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ vibe check (mini quiz) ============ -->
+<section class="vibe" id="vibe">
+  <div class="wrap vibe-grid">
+    <div class="vibe-copy">
+      <p class="eyebrow eyebrow-ink" data-reveal><svg aria-hidden="true"><use href="#d-spark"/></svg>a taste of the vibe quiz</p>
+      <h2 class="h2" data-reveal>what's your <em class="serif">table energy?</em></h2>
+      <p class="lead" data-reveal>three taps. zero cringe. just for fun — your real table is matched on humour, values, energy, age and language when we open in your city.</p>
+      <div class="eyes eyes-big" aria-hidden="true"><span class="eye"><i></i></span><span class="eye"><i></i></span></div>
+    </div>
+
+    <div class="quiz" id="quiz" data-reveal>
+      <div class="quiz-top">
+        <span class="q-count" id="qCount">1 / 3</span>
+        <span class="q-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></span>
+      </div>
+      <div class="quiz-stage" id="quizStage" aria-live="polite">
+        <noscript><p class="q-title">turn on javascript to take the vibe check.</p></noscript>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ cities + price ============ -->
+<section class="cities" id="cities">
+  <div class="wrap cities-grid">
+    <div>
+      <header class="sec-head">
+        <p class="eyebrow" data-reveal><svg aria-hidden="true"><use href="#d-spark"/></svg>where we're seating</p>
+        <h2 class="h2" data-reveal>rep your <em class="serif">city</em></h2>
+        <p class="lead" data-reveal>live in Manipal University Jaipur, gurgaon next. join the waitlist — the loudest cities get seated first.</p>
+      </header>
+
+      <ul class="city-list">
+        <li><button class="city" data-city="MUJ , JAIPUR" data-reveal><span class="c-name">MUJ <small>manipal university jaipur</small></span><span class="badge b-live"><span class="pulse"></span>live</span></button></li>
+        <li><button class="city" data-city="GURGAON" data-reveal><span class="c-name">Gurgaon</span><span class="badge b-next">up next</span></button></li>
+        <li><button class="city" data-city="JAIPUR CITY" data-reveal><span class="c-name">Jaipur</span><span class="badge b-wait">waitlist open</span></button></li>
+        <li><button class="city" data-city="BANGLORE" data-reveal><span class="c-name">Bangalore</span><span class="badge b-wait">waitlist open</span></button></li>
+        <li><button class="city" data-city="DELHI" data-reveal><span class="c-name">Delhi</span><span class="badge b-wait">waitlist open</span></button></li>
+        <li><button class="city city-yours" data-city="OTHER" data-reveal><span class="c-name">your city?</span><span class="badge b-noise">make some noise <svg class="ic"><use href="#i-arrow"/></svg></span></button></li>
+      </ul>
+    </div>
+
+    <aside class="ticket-wrap" data-reveal>
+      <div class="ticket">
+        <p class="tk-top"><span>admit one</span><span>✱</span><span>table for six</span></p>
+        <p class="tk-price">₹49<span>–</span>99</p>
+        <p class="tk-sub">to lock your seat</p>
+        <hr>
+        <ul class="tk-list">
+          <li><svg><use href="#i-check"/></svg> paid over UPI in one tap</li>
+          <li><svg><use href="#i-check"/></svg> we handle the group, the venue &amp; the timing</li>
+          <li><svg><use href="#i-check"/></svg> food &amp; drinks are on you</li>
+          <li><svg><use href="#i-check"/></svg> semester passes for regulars <em class="serif">(you will)</em></li>
+        </ul>
+        <a class="pill pill-ink pill-block" href="#join" data-magnet>Save my seat <svg class="ic"><use href="#i-arrow"/></svg></a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ faq ============ -->
+<section class="faq" id="faq">
+  <div class="wrap faq-grid">
+    <header class="sec-head faq-head">
+      <p class="eyebrow eyebrow-sky" data-reveal><svg aria-hidden="true"><use href="#d-spark"/></svg>faq</p>
+      <h2 class="h2" data-reveal>you're probably <em class="serif mark">wondering</em></h2>
+      <p class="lead" data-reveal>new idea, fair questions. here's the short version.</p>
+    </header>
+
+    <div class="faq-list">
+      <details name="faq" open>
+        <summary>is it safe to meet strangers? <span class="plus"><svg><use href="#i-plus"/></svg></span></summary>
+        <div class="ans">that's the whole design — verified members, public pre-checked venues, women-only table options.</div>
+      </details>
+      <details name="faq">
+        <summary>is this a dating app? <span class="plus"><svg><use href="#i-plus"/></svg></span></summary>
+        <div class="ans">only if you want it to be. roughly half come for friendship, half for romance. no swiping, no labels, no pressure.</div>
+      </details>
+      <details name="faq">
+        <summary>how are tables matched? <span class="plus"><svg><use href="#i-plus"/></svg></span></summary>
+        <div class="ans">a quick vibe quiz seats you with five people balanced on humour, values, age and language — and we tell you exactly why you were matched.</div>
+      </details>
+      <details name="faq">
+        <summary>what does it cost? <span class="plus"><svg><use href="#i-plus"/></svg></span></summary>
+        <div class="ans">₹49–99 to confirm your seat, paid over UPI in one tap. food and drinks are on you. semester passes if you become a regular (you will).</div>
+      </details>
+      <details name="faq">
+        <summary>when does my city get tables? <span class="plus"><svg><use href="#i-plus"/></svg></span></summary>
+        <div class="ans">live in Manipal University Jaipur, with gurgaon next. join the waitlist and rep your city — the loudest cities get seated first.</div>
+      </details>
+      <details name="faq">
+        <summary>what's actually included? <span class="plus"><svg><use href="#i-plus"/></svg></span></summary>
+        <div class="ans">we handle the group, the venue and the timing. all you do is show up.</div>
+      </details>
+      <details name="faq">
+        <summary>when do i find out where it is? <span class="plus"><svg><use href="#i-plus"/></svg></span></summary>
+        <div class="ans">the venue drops 12 hours before. you walk into a table that's expecting you.</div>
+      </details>
+      <details name="faq">
+        <summary>what happens after the night? <span class="plus"><svg><use href="#i-plus"/></svg></span></summary>
+        <div class="ans">drop a quick survey on the folks you sat with. when the spark runs both ways, we line you up again — another table or a blind date for two.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ final cta ============ -->
+<section class="join sky" id="join">
+  <div class="clouds" aria-hidden="true"></div>
+  <svg class="deco deco-sparks ds-l" aria-hidden="true"><use href="#d-spark"/></svg>
+  <svg class="deco deco-sparks ds-r" aria-hidden="true"><use href="#d-spark"/></svg>
+
+  <div class="wrap join-inner">
+    <h2 class="join-title" aria-label="stop scrolling. start showing up.">
+      <span class="jt-1" data-letters aria-hidden="true">stop scrolling.</span>
+      <span class="jt-2" data-letters aria-hidden="true">start showing up.</span>
+    </h2>
+    <p class="join-sub" data-reveal>join the waitlist — grab a seat the moment we open a table in your city.</p>
+
+    <form class="join-form" id="joinForm" data-reveal
+          action="https://docs.google.com/forms/d/e/1FAIpQLSfujujlFKsHXvsRXVpVEFEooJlogzihRX1QaIvIQIMhZhVC0g/viewform"
+          method="get" target="_blank" rel="noopener">
+      <input type="hidden" name="usp" value="pp_url">
+      <label class="sr-only" for="email">Email</label>
+      <input id="email" name="entry.443565211" type="email" placeholder="you@email.com" autocomplete="email" required>
+      <label class="sr-only" for="city">City</label>
+      <div class="select">
+        <select id="city" name="entry.1001281958" required>
+          <option value="" disabled selected>your city</option>
+          <option value="MUJ , JAIPUR">MUJ (Manipal Univ. Jaipur)</option>
+          <option value="GURGAON">Gurgaon</option>
+          <option value="JAIPUR CITY">Jaipur</option>
+          <option value="BANGLORE">Bangalore</option>
+          <option value="DELHI">Delhi</option>
+          <option value="OTHER">somewhere else</option>
+        </select>
+      </div>
+      <button class="pill pill-neon" type="submit" data-magnet>save my seat <svg class="ic"><use href="#i-arrow"/></svg></button>
+    </form>
+
+    <p class="join-note" data-reveal>heads up — this is a <b>pre-launch waitlist</b>. the moment we go live in your city, you'll be first in line to take the <b>vibe quiz</b> and lock in your seat. applications are reviewed in 24–48 hrs; your invite lands on WhatsApp.</p>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ footer ============ -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a class="logo" href="#top" aria-label="whoShowz — back to top"><svg class="logo-mark" aria-hidden="true"><use href="#i-ast"/></svg><span class="logo-word"><span>who</span><b>Showz</b></span></a>
+        <p>the weekly gatherings turning strangers into friends. made for india.</p>
+      </div>
+      <nav class="foot-col" aria-label="Footer">
+        <h3>explore</h3>
+        <a href="#how">how it works</a><a href="#why">why us</a><a href="#receipts">the receipts</a><a href="#cities">cities</a><a href="#faq">faq</a>
+      </nav>
+      <div class="foot-col">
+        <h3>say hi</h3>
+        <a href="https://www.instagram.com/whoshowz/" target="_blank" rel="noopener noreferrer"><svg class="ic"><use href="#i-ig"/></svg> @whoshowz</a>
+        <span>MUJ · Jaipur</span>
+      </div>
+      <div class="foot-col">
+        <h3>ready?</h3>
+        <a class="pill pill-neon" href="#join" data-magnet>Save my seat</a>
+      </div>
+    </div>
+
+    <p class="bigmark" id="bigmark" aria-label="whoShowz">
+      <span aria-hidden="true">wh</span><span class="eyes eyes-mark" aria-hidden="true"><span class="eye"><i></i></span></span><span aria-hidden="true">Sh</span><span class="eyes eyes-mark" aria-hidden="true"><span class="eye"><i></i></span></span><span aria-hidden="true">wz</span>
+    </p>
+
+    <div class="foot-bottom">
+      <span>© 2026 whoShowz. made for india</span>
+      <span>see who shows up 👀</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/main.js" defer></script>
+</body>
+</html>
