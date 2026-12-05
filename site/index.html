@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,600;1,9..144,700&family=Inter+Tight:ital,wght@0,400..900;1,700..900&display=swap">
-  <link rel="preload" as="image" href="assets/img/crowd-sky.jpg">
+  <link rel="preload" as="image" type="image/webp" imagesrcset="assets/img/friends-skyward-960.webp 960w, assets/img/friends-skyward-1491.webp 1491w" imagesizes="100vw">
   <link rel="stylesheet" href="css/styles.css">
   <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -24,7 +24,6 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-ast" viewBox="0 0 48 48"><g stroke="currentColor" stroke-width="7" stroke-linecap="round"><path d="M24 5v38M5 24h38M10.6 10.6l26.8 26.8M37.4 10.6 10.6 37.4"/></g></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
@@ -74,51 +73,17 @@
 
 <!-- ============ hero ============ -->
 <section class="hero" id="top">
-  <div class="clouds" aria-hidden="true"></div>
-
-  <div class="hero-photo">
-    <img src="assets/img/crowd-sky.jpg" width="586" height="963" alt="Two friends laughing and reaching toward the camera under a bright blue sky" fetchpriority="high">
-
-    <div class="float st-upside" data-depth="18" aria-hidden="true"><div class="bob"><img src="assets/img/sticker-upside.jpg" alt=""></div></div>
-
-    <div class="float chip-wrap c3" data-depth="14"><div class="chip chip-ink bob">
-      <span class="faces" aria-hidden="true">
-        <img src="assets/img/sticker-laugh.jpg" alt="" style="object-position:72% 55%">
-        <img src="assets/img/dinner.jpg" alt="" style="object-position:52% 58%">
-        <img src="assets/img/street.jpg" alt="" style="object-position:66% 36%">
-      </span>
-      <span><b>84% came back</b><small>for round two. you're next.</small></span>
-    </div></div>
-
-    <div class="float chip-wrap c1" data-depth="26"><div class="chip chip-neon bob b3">
-      <span class="chip-ic"><svg><use href="#i-spark"/></svg></span>
-      <span><b>97% table match</b><small>vibe-checked</small></span>
-    </div></div>
-    <div class="float chip-wrap c2" data-depth="-20"><div class="chip chip-white bob b2">
-      <span class="chip-ic"><svg><use href="#i-shield"/></svg></span>
-      <span><b>venue verified</b><small>safe &amp; public</small></span>
-    </div></div>
-  </div>
-
   <div class="wrap hero-inner">
-    <p class="live-tag"><span class="pulse" aria-hidden="true"></span> now seating at MUJ <span class="sep">✱</span> gurgaon next</p>
-
     <h1 class="hero-title" aria-label="The weekly gatherings turning strangers into friends">
-      <span class="ln" aria-hidden="true"><span class="wd" style="--i:0">The</span> <span class="wd" style="--i:1">weekly</span></span>
-      <span class="ln" aria-hidden="true"><span class="wd" style="--i:2">gatherings</span></span>
-      <span class="ln" aria-hidden="true"><span class="wd" style="--i:3">turning</span> <span class="wd" style="--i:4">strangers</span></span>
-      <span class="ln" aria-hidden="true"><span class="wd" style="--i:5">into</span> <span class="nowrap"><span class="wd" style="--i:6">friends</span><span class="eyes wd" style="--i:7"><span class="eye"><i></i></span><span class="eye"><i></i></span></span></span></span>
+      <span class="ln" aria-hidden="true"><span class="seg"><span class="wd" style="--i:0">The</span> <span class="wd" style="--i:1">weekly</span></span> <span class="seg"><span class="wd" style="--i:2">gatherings</span></span></span>
+      <span class="ln" aria-hidden="true"><span class="seg"><span class="wd" style="--i:3">turning</span> <span class="wd" style="--i:4">strangers</span></span> <span class="seg"><span class="wd" style="--i:5">into</span> <span class="nowrap"><span class="wd" style="--i:6">friends</span><span class="eyes wd" style="--i:7"><span class="eye"><i></i></span><span class="eye"><i></i></span></span></span></span></span>
     </h1>
 
-    <p class="hero-sub">five strangers. one table. matched on <em class="serif">vibe, not photos</em> — no bios, no swiping, no small talk that dies in four messages.</p>
-
-    <div class="hero-ctas">
-      <a class="cta-loop" href="#join" data-magnet>
-        <svg class="cta-ticks" aria-hidden="true"><use href="#d-spark"/></svg>
-        <svg class="cta-oval" viewBox="0 0 420 150" aria-hidden="true" preserveAspectRatio="none"><path pathLength="1" d="M372 34C318 10 182 4 92 22 34 34 6 62 16 92c12 36 96 52 196 48 106-4 186-28 196-64 7-26-28-44-86-52"/></svg>
-        <span class="pill pill-neon pill-xl">Find your group <svg class="ic"><use href="#i-arrow"/></svg></span>
-      </a>
-      <a class="link-quiet" href="#how"><span>61 seconds, explained</span> <svg class="ic"><use href="#i-down"/></svg></a>
+    <div class="hero-photo">
+      <picture>
+        <source type="image/webp" srcset="assets/img/friends-skyward-960.webp 960w, assets/img/friends-skyward-1491.webp 1491w" sizes="100vw">
+        <img src="assets/img/friends-skyward-1491.jpg" srcset="assets/img/friends-skyward-960.jpg 960w, assets/img/friends-skyward-1491.jpg 1491w" sizes="100vw" width="1491" height="1055" alt="Four friends laughing and reaching down toward the camera against a bright blue sky" fetchpriority="high">
+      </picture>
     </div>
   </div>
 </section>

@@ -19,7 +19,7 @@ Then visit http://127.0.0.1:8765/
 | `index.html` | All sections and copy (content comes from `../knowledge-base/`) |
 | `css/styles.css` | Design tokens at the top (`--sky`, `--neon`, `--ink`), then one block per section |
 | `js/main.js` | Interactions: googly eyes, scroll reveals, stacking cards, chat sequence, mini quiz, city picker, form pre-fill, easter eggs |
-| `assets/img/` | `crowd-sky`, `sticker-upside` and `sticker-laugh` are crops of the "Neon Sky Friends Gathering" reference; the rest are the photos from whoshowz.in |
+| `assets/img/` | `friends-skyward-*` (the hero photo, as JPG + WebP at 960 and 1491 px wide) is exported from "Four Friends Reaching Skyward"; `sticker-upside` and `sticker-laugh` are crops of the "Neon Sky Friends Gathering" reference (`crowd-sky` too, no longer used); the rest are the photos from whoshowz.in |
 
 ## Brand
 

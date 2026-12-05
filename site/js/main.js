@@ -224,21 +224,6 @@
   addEventListener('resize', requestTick);
   onScroll();
 
-  /* ---------------- hero parallax ---------------- */
-  const hero = $('.hero');
-  const floats = $$('[data-depth]');
-  if (fine && !reduce && hero) {
-    hero.addEventListener('pointermove', (e) => {
-      const x = e.clientX / innerWidth - 0.5;
-      const y = e.clientY / innerHeight - 0.5;
-      floats.forEach((f) => {
-        const d = parseFloat(f.dataset.depth);
-        f.style.transform = `translate3d(${(x * d).toFixed(1)}px, ${(y * d).toFixed(1)}px, 0)`;
-      });
-    });
-    hero.addEventListener('pointerleave', () => floats.forEach((f) => (f.style.transform = '')));
-  }
-
   /* ---------------- magnetic buttons + tilt ---------------- */
   if (fine && !reduce) {
     $$('[data-magnet]').forEach((el) => {
