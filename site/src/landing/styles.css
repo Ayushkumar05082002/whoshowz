@@ -928,34 +928,20 @@ details[open] .ans { animation: ansIn .45s var(--ease); }
 .jt-2 .lt:hover { color: var(--white); }
 .join-sub { margin-top: 30px; font-weight: 600; font-size: clamp(1.1rem, 1.6vw, 1.4rem); max-width: 36ch; }
 
-.join-form {
-  margin-top: 40px;
-  width: min(100%, 780px);
-  display: flex; align-items: center; gap: 6px;
-  padding: 8px;
-  border-radius: 999px;
-  background: var(--white);
-  box-shadow: 0 40px 80px -30px rgba(0, 40, 100, .7);
+/* save-my-seat CTA: Froggy peeks over the button */
+.join-cta { position: relative; margin-top: 78px; display: grid; justify-items: center; gap: 16px; }
+.join-cta .pill { position: relative; z-index: 1; box-shadow: 0 30px 60px -24px rgba(0, 40, 100, .75); }
+.join-frog {
+  position: absolute; z-index: 0; top: 0; left: 50%;
+  width: 96px; height: 96px;
+  transform: translate(-50%, -62%) rotate(-4deg);
+  transition: transform .5s var(--spring);
+  pointer-events: none;
 }
-.join-form input, .join-form select {
-  border: 0; outline: 0; background: transparent;
-  color: var(--ink);
-  font-weight: 600; font-size: 1.05rem;
-  height: 56px;
-  padding: 0 18px;
-}
-.join-form input { flex: 1.4; min-width: 0; }
-.join-form input::placeholder { color: rgba(11, 11, 12, .42); }
-.select { position: relative; flex: 1; min-width: 0; border-left: 1.5px solid rgba(11, 11, 12, .12); }
-.select::after { content: ""; position: absolute; right: 20px; top: 50%; width: 8px; height: 8px; border-right: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
-.select select { width: 100%; -webkit-appearance: none; appearance: none; cursor: pointer; padding-right: 40px; }
-.select select:invalid { color: rgba(11, 11, 12, .42); }
-.select select option { color: var(--ink); }
-.join-form .pill { height: 56px; padding: 0 1.6em; font-size: 1.05rem; }
-.join-form input:focus-visible, .join-form select:focus-visible { outline: none; }
-.join-form:focus-within { box-shadow: 0 0 0 4px var(--neon), 0 40px 80px -30px rgba(0, 40, 100, .7); }
-.join-form.flash { animation: flash .9s var(--ease); }
-@keyframes flash { 30% { box-shadow: 0 0 0 8px var(--neon), 0 40px 80px -30px rgba(0, 40, 100, .7); transform: scale(1.02); } }
+.join-cta:hover .join-frog, .join-cta:focus-within .join-frog { transform: translate(-50%, -74%) rotate(5deg); }
+.join-cta-sub { font-weight: 600; font-size: 1rem; color: rgba(255, 255, 255, .92); }
+.join-cta-sub b { color: var(--neon); }
+[data-froggy][aria-busy="true"] { cursor: progress; }
 .join-note { margin-top: 26px; font-weight: 500; font-size: .98rem; max-width: 60ch; color: rgba(255, 255, 255, .9); }
 .join-note b { color: var(--neon); }
 .ds-l { left: 6%; top: 18%; right: auto; transform: rotate(-20deg); }
@@ -1075,10 +1061,6 @@ details[open] .ans { animation: ansIn .45s var(--ease); }
   .faq-grid { grid-template-columns: 1fr; }
   .faq-head { position: static; margin-bottom: 20px; }
   .ans { padding-right: 0; }
-  .join-form { flex-direction: column; align-items: stretch; border-radius: 28px; padding: 10px; gap: 4px; }
-  .join-form input, .join-form .select { flex: none; }
-  .select { border-left: 0; border-top: 1.5px solid rgba(11, 11, 12, .1); }
-  .join-form .pill { margin-top: 4px; }
   .foot-top { grid-template-columns: 1fr 1fr; }
   .foot-brand { grid-column: 1 / -1; }
 }

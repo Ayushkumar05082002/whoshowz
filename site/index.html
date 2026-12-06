@@ -8,14 +8,15 @@
   <meta name="theme-color" content="#1B9FF5">
   <meta property="og:title" content="whoShowz — your “i should go out more” era starts here">
   <meta property="og:description" content="Five strangers. One table. Matched on vibe, not photos. No bios, no swiping — just show up.">
-  <meta property="og:image" content="assets/img/dinner.jpg">
+  <meta property="og:url" content="%VITE_SITE_URL%/">
+  <meta property="og:image" content="%VITE_SITE_URL%/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%231B9FF5'/%3E%3Cg stroke='%23F4F83A' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M24 9v30M9 24h30M13.4 13.4l21.2 21.2M34.6 13.4 13.4 34.6'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,600;1,9..144,700&family=Inter+Tight:ital,wght@0,400..900;1,700..900&display=swap">
   <link rel="preload" as="image" type="image/webp" imagesrcset="assets/img/friends-skyward-960.webp 960w, assets/img/friends-skyward-1491.webp 1491w" imagesizes="100vw">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="./src/landing/styles.css">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -50,7 +51,7 @@
       <a href="#faq">FAQ</a>
     </nav>
     <div class="nav-cta">
-      <a class="pill pill-neon" href="#join" data-magnet>Save my seat</a>
+      <a class="pill pill-neon" href="#join" data-froggy="nav" data-magnet>Save my seat</a>
       <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
     </div>
   </div>
@@ -64,7 +65,7 @@
     <a href="#receipts" style="--i:2">the receipts</a>
     <a href="#cities" style="--i:3">cities</a>
     <a href="#faq" style="--i:4">faq</a>
-    <a href="#join" class="menu-cta" style="--i:5">save my seat →</a>
+    <a href="#join" class="menu-cta" data-froggy="menu" style="--i:5">save my seat →</a>
   </nav>
   <p class="menu-foot">no bios. no swiping. no planning. <b>you just show up.</b></p>
 </div>
@@ -367,12 +368,12 @@
       </header>
 
       <ul class="city-list">
-        <li><button class="city" data-city="MUJ , JAIPUR" data-reveal><span class="c-name">MUJ <small>manipal university jaipur</small></span><span class="badge b-live"><span class="pulse"></span>live</span></button></li>
-        <li><button class="city" data-city="GURGAON" data-reveal><span class="c-name">Gurgaon</span><span class="badge b-next">up next</span></button></li>
-        <li><button class="city" data-city="JAIPUR CITY" data-reveal><span class="c-name">Jaipur</span><span class="badge b-wait">waitlist open</span></button></li>
-        <li><button class="city" data-city="BANGLORE" data-reveal><span class="c-name">Bangalore</span><span class="badge b-wait">waitlist open</span></button></li>
-        <li><button class="city" data-city="DELHI" data-reveal><span class="c-name">Delhi</span><span class="badge b-wait">waitlist open</span></button></li>
-        <li><button class="city city-yours" data-city="OTHER" data-reveal><span class="c-name">your city?</span><span class="badge b-noise">make some noise <svg class="ic"><use href="#i-arrow"/></svg></span></button></li>
+        <li><button class="city" type="button" data-froggy="city" data-city="muj-jaipur" data-reveal><span class="c-name">MUJ <small>manipal university jaipur</small></span><span class="badge b-live"><span class="pulse"></span>live</span></button></li>
+        <li><button class="city" type="button" data-froggy="city" data-city="gurgaon" data-reveal><span class="c-name">Gurgaon</span><span class="badge b-next">up next</span></button></li>
+        <li><button class="city" type="button" data-froggy="city" data-city="jaipur" data-reveal><span class="c-name">Jaipur</span><span class="badge b-wait">waitlist open</span></button></li>
+        <li><button class="city" type="button" data-froggy="city" data-city="bangalore" data-reveal><span class="c-name">Bangalore</span><span class="badge b-wait">waitlist open</span></button></li>
+        <li><button class="city" type="button" data-froggy="city" data-city="delhi" data-reveal><span class="c-name">Delhi</span><span class="badge b-wait">waitlist open</span></button></li>
+        <li><button class="city city-yours" type="button" data-froggy="city" data-city="other" data-reveal><span class="c-name">your city?</span><span class="badge b-noise">make some noise <svg class="ic"><use href="#i-arrow"/></svg></span></button></li>
       </ul>
     </div>
 
@@ -388,7 +389,7 @@
           <li><svg><use href="#i-check"/></svg> food &amp; drinks are on you</li>
           <li><svg><use href="#i-check"/></svg> semester passes for regulars <em class="serif">(you will)</em></li>
         </ul>
-        <a class="pill pill-ink pill-block" href="#join" data-magnet>Save my seat <svg class="ic"><use href="#i-arrow"/></svg></a>
+        <a class="pill pill-ink pill-block" href="#join" data-froggy="ticket" data-magnet>Save my seat <svg class="ic"><use href="#i-arrow"/></svg></a>
       </div>
     </aside>
   </div>
@@ -453,28 +454,16 @@
     </h2>
     <p class="join-sub" data-reveal>join the waitlist — grab a seat the moment we open a table in your city.</p>
 
-    <form class="join-form" id="joinForm" data-reveal
-          action="https://docs.google.com/forms/d/e/1FAIpQLSfujujlFKsHXvsRXVpVEFEooJlogzihRX1QaIvIQIMhZhVC0g/viewform"
-          method="get" target="_blank" rel="noopener">
-      <input type="hidden" name="usp" value="pp_url">
-      <label class="sr-only" for="email">Email</label>
-      <input id="email" name="entry.443565211" type="email" placeholder="you@email.com" autocomplete="email" required>
-      <label class="sr-only" for="city">City</label>
-      <div class="select">
-        <select id="city" name="entry.1001281958" required>
-          <option value="" disabled selected>your city</option>
-          <option value="MUJ , JAIPUR">MUJ (Manipal Univ. Jaipur)</option>
-          <option value="GURGAON">Gurgaon</option>
-          <option value="JAIPUR CITY">Jaipur</option>
-          <option value="BANGLORE">Bangalore</option>
-          <option value="DELHI">Delhi</option>
-          <option value="OTHER">somewhere else</option>
-        </select>
-      </div>
-      <button class="pill pill-neon" type="submit" data-magnet>save my seat <svg class="ic"><use href="#i-arrow"/></svg></button>
-    </form>
+    <div class="join-cta" data-reveal>
+      <img class="join-frog" src="assets/img/froggy/froggy-head-128.webp" width="128" height="128" alt="" loading="lazy" decoding="async">
+      <a class="pill pill-neon pill-xl" href="#save-my-seat" data-froggy="join">save my seat <svg class="ic"><use href="#i-arrow"/></svg></a>
+      <p class="join-cta-sub">a ~4 min chat with <b>froggy</b> 🐸 — no forms, promise.</p>
+    </div>
+    <noscript>
+      <p class="join-note">froggy needs javascript to chat. turn it on — or DM <a href="https://www.instagram.com/whoshowz/"><b>@whoshowz</b></a> on instagram and we'll save your seat.</p>
+    </noscript>
 
-    <p class="join-note" data-reveal>heads up — this is a <b>pre-launch waitlist</b>. the moment we go live in your city, you'll be first in line to take the <b>vibe quiz</b> and lock in your seat. applications are reviewed in 24–48 hrs; your invite lands on WhatsApp.</p>
+    <p class="join-note" data-reveal>heads up — this is a <b>pre-launch waitlist</b>. froggy's <b>vibe check</b> is how we match your table; the moment we go live in your city, you'll be first in line to lock in your seat. applications are reviewed in 24–48 hrs; your invite lands on WhatsApp.</p>
   </div>
 </section>
 
@@ -499,7 +488,7 @@
       </div>
       <div class="foot-col">
         <h3>ready?</h3>
-        <a class="pill pill-neon" href="#join" data-magnet>Save my seat</a>
+        <a class="pill pill-neon" href="#join" data-froggy="footer" data-magnet>Save my seat</a>
       </div>
     </div>
 
@@ -516,6 +505,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/main.js" defer></script>
+<script type="module" src="./src/landing/main.ts"></script>
 </body>
 </html>
