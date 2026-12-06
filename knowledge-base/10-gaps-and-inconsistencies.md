@@ -2,6 +2,36 @@
 
 These are problems found while going through the content. Each is rated for how much it could hurt credibility or the sign-up flow: 🔴 high, 🟠 medium, 🟡 low.
 
+## Status in the new landing page (`site/`)
+
+The tables below describe the live whoshowz.in site. Here is where each item stands in the redesign in `site/`.
+
+**Fixed in `site/`**
+
+| # | How |
+|---|-----|
+| A1 | The FAQ says MUJ is live. The join note now says "waitlist … the moment we open tables in your city", not "pre-launch waitlist". |
+| A4 | Only one meaning of 38 is used ("strangers now actual friends"). The hero chip shows "84% came back" instead. |
+| A8 | The FAQ now names all five factors (humour, values, energy, age and language), the same list the vibe-quiz section uses. |
+| A10 | The safety pillar uses the outdoor patio photo, not the club photo. |
+| B1 | Step 03 opens with "₹49–99 over UPI locks your seat." |
+| B2 | Nothing typed is lost. (Originally by pre-filling the Google Form; since Dec 2026 the form is gone and Froggy saves every answer as you go.) |
+| B3 | The dead "become a host venue" and "whatsapp" links were removed. |
+| C1 | The page shows "Bangalore". The form value stays `BANGLORE` so pre-fill still matches the form. |
+| C3 | The receipts lead line has no stray space. |
+
+**Still open: these need answers from the team, not code**
+
+| # | What's needed |
+|---|---------------|
+| A5, A6 | Real figures: 38 friends and 9 chats from 6 tables of 6 don't add up. |
+| A7 | Testimonials from MUJ, or confirmation that Gurgaon tables ran. |
+| B4 | A real 61-second video, or a new label for the "61 seconds, explained" link. |
+| B5 | What "97% table match" measures, or remove the badge. |
+| B6 | A privacy policy and terms. The form collects personal data. |
+| B7 | A contact email or WhatsApp number for the footer. |
+| A2, A3, A9, C4–C6 | Changes to the Google Form itself. |
+
 ## A. Contradictions
 
 | # | Issue | Details | Rating |
