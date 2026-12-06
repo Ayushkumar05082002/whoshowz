@@ -1,5 +1,9 @@
 # 07: Waitlist & Sign-up Form
 
+> **Superseded (Dec 2026).** The site no longer uses the Google Form. Every "save my seat" button now opens
+> **Froggy**, a chat-style questionnaire backed by Supabase (see the root `README.md`). It covers the old
+> form's fields and adds 14 personality questions. This page records the old form for reference.
+
 ## CTAs on the site
 
 | Location | Label | Goes to |

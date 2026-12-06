@@ -9,18 +9,18 @@
   <meta property="og:title" content="whoShowz — your “i should go out more” era starts here">
   <meta property="og:description" content="Five strangers. One table. Matched on vibe, not photos. No bios, no swiping — just show up.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://www.whoshowz.in/">
-  <meta property="og:image" content="https://www.whoshowz.in/assets/img/dinner.jpg">
+  <meta property="og:url" content="%VITE_SITE_URL%/">
+  <meta property="og:image" content="%VITE_SITE_URL%/og.jpg">
   <meta property="og:image:alt" content="Five friends raising glasses over dinner at a whoShowz table">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://www.whoshowz.in/assets/img/dinner.jpg">
-  <link rel="canonical" href="https://www.whoshowz.in/">
+  <meta name="twitter:image" content="%VITE_SITE_URL%/og.jpg">
+  <link rel="canonical" href="%VITE_SITE_URL%/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%231B9FF5'/%3E%3Cg stroke='%23F4F83A' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M24 9v30M9 24h30M13.4 13.4l21.2 21.2M34.6 13.4 13.4 34.6'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,600;1,9..144,700&family=Inter+Tight:ital,wght@0,400..900;1,700..900&display=swap">
-  <link rel="preload" as="image" href="assets/img/crowd-sky.jpg">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preload" as="image" type="image/webp" imagesrcset="assets/img/friends-skyward-960.webp 960w, assets/img/friends-skyward-1491.webp 1491w" imagesizes="100vw">
+  <link rel="stylesheet" href="./src/landing/styles.css">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -29,7 +29,6 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-ast" viewBox="0 0 48 48"><g stroke="currentColor" stroke-width="7" stroke-linecap="round"><path d="M24 5v38M5 24h38M10.6 10.6l26.8 26.8M37.4 10.6 10.6 37.4"/></g></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
@@ -56,7 +55,7 @@
       <a href="#faq">FAQ</a>
     </nav>
     <div class="nav-cta">
-      <a class="pill pill-neon" href="#join" data-magnet>Save my seat</a>
+      <a class="pill pill-neon" href="#join" data-froggy="nav" data-magnet>Save my seat</a>
       <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
     </div>
   </div>
@@ -70,7 +69,7 @@
     <a href="#receipts" style="--i:2">the receipts</a>
     <a href="#cities" style="--i:3">cities</a>
     <a href="#faq" style="--i:4">faq</a>
-    <a href="#join" class="menu-cta" style="--i:5">save my seat →</a>
+    <a href="#join" class="menu-cta" data-froggy="menu" style="--i:5">save my seat →</a>
   </nav>
   <p class="menu-foot">no bios. no swiping. no planning. <b>you just show up.</b></p>
 </div>
@@ -79,51 +78,17 @@
 
 <!-- ============ hero ============ -->
 <section class="hero" id="top">
-  <div class="clouds" aria-hidden="true"></div>
-
-  <div class="hero-photo">
-    <img src="assets/img/crowd-sky.jpg" width="586" height="963" alt="Two friends laughing and reaching toward the camera under a bright blue sky" fetchpriority="high">
-
-    <div class="float st-upside" data-depth="18" aria-hidden="true"><div class="bob"><img src="assets/img/sticker-upside.jpg" alt=""></div></div>
-
-    <div class="float chip-wrap c3" data-depth="14"><div class="chip chip-ink bob">
-      <span class="faces" aria-hidden="true">
-        <img src="assets/img/sticker-laugh.jpg" alt="" style="object-position:72% 55%">
-        <img src="assets/img/dinner.jpg" alt="" style="object-position:52% 58%">
-        <img src="assets/img/street.jpg" alt="" style="object-position:66% 36%">
-      </span>
-      <span><b>84% came back</b><small>for round two. you're next.</small></span>
-    </div></div>
-
-    <div class="float chip-wrap c1" data-depth="26"><div class="chip chip-neon bob b3">
-      <span class="chip-ic"><svg><use href="#i-spark"/></svg></span>
-      <span><b>97% table match</b><small>vibe-checked</small></span>
-    </div></div>
-    <div class="float chip-wrap c2" data-depth="-20"><div class="chip chip-white bob b2">
-      <span class="chip-ic"><svg><use href="#i-shield"/></svg></span>
-      <span><b>venue verified</b><small>safe &amp; public</small></span>
-    </div></div>
-  </div>
-
   <div class="wrap hero-inner">
-    <p class="live-tag"><span class="pulse" aria-hidden="true"></span> now seating at MUJ <span class="sep">✱</span> gurgaon next</p>
-
     <h1 class="hero-title" aria-label="The weekly gatherings turning strangers into friends">
-      <span class="ln" aria-hidden="true"><span class="wd" style="--i:0">The</span> <span class="wd" style="--i:1">weekly</span></span>
-      <span class="ln" aria-hidden="true"><span class="wd" style="--i:2">gatherings</span></span>
-      <span class="ln" aria-hidden="true"><span class="wd" style="--i:3">turning</span> <span class="wd" style="--i:4">strangers</span></span>
-      <span class="ln" aria-hidden="true"><span class="wd" style="--i:5">into</span> <span class="nowrap"><span class="wd" style="--i:6">friends</span><span class="eyes wd" style="--i:7"><span class="eye"><i></i></span><span class="eye"><i></i></span></span></span></span>
+      <span class="ln" aria-hidden="true"><span class="seg"><span class="wd" style="--i:0">The</span> <span class="wd" style="--i:1">weekly</span></span> <span class="seg"><span class="wd" style="--i:2">gatherings</span></span></span>
+      <span class="ln" aria-hidden="true"><span class="seg"><span class="wd" style="--i:3">turning</span> <span class="wd" style="--i:4">strangers</span></span> <span class="seg"><span class="wd" style="--i:5">into</span> <span class="nowrap"><span class="wd" style="--i:6">friends</span><span class="eyes wd" style="--i:7"><span class="eye"><i></i></span><span class="eye"><i></i></span></span></span></span></span>
     </h1>
 
-    <p class="hero-sub">five strangers. one table. matched on <em class="serif">vibe, not photos</em> — no bios, no swiping, no small talk that dies in four messages.</p>
-
-    <div class="hero-ctas">
-      <a class="cta-loop" href="#join" data-magnet>
-        <svg class="cta-ticks" aria-hidden="true"><use href="#d-spark"/></svg>
-        <svg class="cta-oval" viewBox="0 0 420 150" aria-hidden="true" preserveAspectRatio="none"><path pathLength="1" d="M372 34C318 10 182 4 92 22 34 34 6 62 16 92c12 36 96 52 196 48 106-4 186-28 196-64 7-26-28-44-86-52"/></svg>
-        <span class="pill pill-neon pill-xl">Find your group <svg class="ic"><use href="#i-arrow"/></svg></span>
-      </a>
-      <a class="link-quiet" href="#how"><span>61 seconds, explained</span> <svg class="ic"><use href="#i-down"/></svg></a>
+    <div class="hero-photo">
+      <picture>
+        <source type="image/webp" srcset="assets/img/friends-skyward-960.webp 960w, assets/img/friends-skyward-1491.webp 1491w" sizes="100vw">
+        <img src="assets/img/friends-skyward-1491.jpg" srcset="assets/img/friends-skyward-960.jpg 960w, assets/img/friends-skyward-1491.jpg 1491w" sizes="100vw" width="1491" height="1055" alt="Four friends laughing and reaching down toward the camera against a bright blue sky" fetchpriority="high">
+      </picture>
     </div>
   </div>
 </section>
@@ -407,12 +372,12 @@
       </header>
 
       <ul class="city-list">
-        <li><button class="city" data-city="MUJ , JAIPUR" data-reveal><span class="c-name">MUJ <small>manipal university jaipur</small></span><span class="badge b-live"><span class="pulse"></span>live</span></button></li>
-        <li><button class="city" data-city="GURGAON" data-reveal><span class="c-name">Gurgaon</span><span class="badge b-next">up next</span></button></li>
-        <li><button class="city" data-city="JAIPUR CITY" data-reveal><span class="c-name">Jaipur</span><span class="badge b-wait">waitlist open</span></button></li>
-        <li><button class="city" data-city="BANGLORE" data-reveal><span class="c-name">Bangalore</span><span class="badge b-wait">waitlist open</span></button></li>
-        <li><button class="city" data-city="DELHI" data-reveal><span class="c-name">Delhi</span><span class="badge b-wait">waitlist open</span></button></li>
-        <li><button class="city city-yours" data-city="OTHER" data-reveal><span class="c-name">your city?</span><span class="badge b-noise">make some noise <svg class="ic"><use href="#i-arrow"/></svg></span></button></li>
+        <li><button class="city" type="button" data-froggy="city" data-city="muj-jaipur" data-reveal><span class="c-name">MUJ <small>manipal university jaipur</small></span><span class="badge b-live"><span class="pulse"></span>live</span></button></li>
+        <li><button class="city" type="button" data-froggy="city" data-city="gurgaon" data-reveal><span class="c-name">Gurgaon</span><span class="badge b-next">up next</span></button></li>
+        <li><button class="city" type="button" data-froggy="city" data-city="jaipur" data-reveal><span class="c-name">Jaipur</span><span class="badge b-wait">waitlist open</span></button></li>
+        <li><button class="city" type="button" data-froggy="city" data-city="bangalore" data-reveal><span class="c-name">Bangalore</span><span class="badge b-wait">waitlist open</span></button></li>
+        <li><button class="city" type="button" data-froggy="city" data-city="delhi" data-reveal><span class="c-name">Delhi</span><span class="badge b-wait">waitlist open</span></button></li>
+        <li><button class="city city-yours" type="button" data-froggy="city" data-city="other" data-reveal><span class="c-name">your city?</span><span class="badge b-noise">make some noise <svg class="ic"><use href="#i-arrow"/></svg></span></button></li>
       </ul>
     </div>
 
@@ -428,7 +393,7 @@
           <li><svg><use href="#i-check"/></svg> food &amp; drinks are on you</li>
           <li><svg><use href="#i-check"/></svg> semester passes for regulars <em class="serif">(you will)</em></li>
         </ul>
-        <a class="pill pill-ink pill-block" href="#join" data-magnet>Save my seat <svg class="ic"><use href="#i-arrow"/></svg></a>
+        <a class="pill pill-ink pill-block" href="#join" data-froggy="ticket" data-magnet>Save my seat <svg class="ic"><use href="#i-arrow"/></svg></a>
       </div>
     </aside>
   </div>
@@ -493,28 +458,16 @@
     </h2>
     <p class="join-sub" data-reveal>join the waitlist — grab a seat the moment we open a table in your city.</p>
 
-    <form class="join-form" id="joinForm" data-reveal
-          action="https://docs.google.com/forms/d/e/1FAIpQLSfujujlFKsHXvsRXVpVEFEooJlogzihRX1QaIvIQIMhZhVC0g/viewform"
-          method="get" target="_blank" rel="noopener">
-      <input type="hidden" name="usp" value="pp_url">
-      <label class="sr-only" for="email">Email</label>
-      <input id="email" name="entry.443565211" type="email" placeholder="you@email.com" autocomplete="email" required>
-      <label class="sr-only" for="city">City</label>
-      <div class="select">
-        <select id="city" name="entry.1001281958" required>
-          <option value="" disabled selected>your city</option>
-          <option value="MUJ , JAIPUR">MUJ (Manipal Univ. Jaipur)</option>
-          <option value="GURGAON">Gurgaon</option>
-          <option value="JAIPUR CITY">Jaipur</option>
-          <option value="BANGLORE">Bangalore</option>
-          <option value="DELHI">Delhi</option>
-          <option value="OTHER">somewhere else</option>
-        </select>
-      </div>
-      <button class="pill pill-neon" type="submit" data-magnet>save my seat <svg class="ic"><use href="#i-arrow"/></svg></button>
-    </form>
+    <div class="join-cta" data-reveal>
+      <img class="join-frog" src="assets/img/froggy/froggy-head-128.webp" width="128" height="128" alt="" loading="lazy" decoding="async">
+      <a class="pill pill-neon pill-xl" href="#save-my-seat" data-froggy="join">save my seat <svg class="ic"><use href="#i-arrow"/></svg></a>
+      <p class="join-cta-sub">a ~4 min chat with <b>froggy</b> 🐸 — no forms, promise.</p>
+    </div>
+    <noscript>
+      <p class="join-note">froggy needs javascript to chat. turn it on — or DM <a href="https://www.instagram.com/whoshowz/"><b>@whoshowz</b></a> on instagram and we'll save your seat.</p>
+    </noscript>
 
-    <p class="join-note" data-reveal>heads up — this is a <b>waitlist</b>. the moment we open tables in your city, you'll be first in line to take the <b>vibe quiz</b> and lock in your seat. applications are reviewed in 24–48 hrs; your invite lands on WhatsApp.</p>
+    <p class="join-note" data-reveal>heads up — this is a <b>waitlist</b>. froggy's <b>vibe check</b> is how we match your table; the moment we open tables in your city, you'll be first in line to lock in your seat. applications are reviewed in 24–48 hrs; your invite lands on WhatsApp.</p>
   </div>
 </section>
 
@@ -539,7 +492,7 @@
       </div>
       <div class="foot-col">
         <h3>ready?</h3>
-        <a class="pill pill-neon" href="#join" data-magnet>Save my seat</a>
+        <a class="pill pill-neon" href="#join" data-froggy="footer" data-magnet>Save my seat</a>
       </div>
     </div>
 
@@ -556,6 +509,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/main.js" defer></script>
+<script type="module" src="./src/landing/main.ts"></script>
 </body>
 </html>

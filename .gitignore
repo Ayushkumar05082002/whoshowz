@@ -11,3 +11,19 @@ desktop.ini
 .claude/
 node_modules/
 *.log
+
+# build + test output
+dist/
+dist-e2e/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# env (only .env with non-secret defaults is committed)
+.env.local
+.env.*.local
+
+# supabase
+supabase/.temp/
+supabase/.branches/

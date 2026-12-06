@@ -1,0 +1,112 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Project settings as code. `npm run sb -- config push --yes` applies the properties declared
+  // here to the linked project (anything not declared is left alone). Review first with
+  // `npm run sb -- config diff`.
+  "project_id": "whoshowz",
+
+  "api": {
+    "enabled": true,
+    "port": 54321,
+    // `api` holds the Froggy functions. They are executable only by service_role (the Edge
+    // Function), but PostgREST must expose the schema for that client to reach them.
+    "schemas": ["public", "graphql_public", "api"],
+    "extra_search_path": ["public", "extensions"],
+    "max_rows": 1000
+  },
+
+  "db": {
+    "port": 54322,
+    "major_version": 17,
+    "migrations": { "enabled": true },
+    "seed": { "enabled": false }
+  },
+
+  "auth": {
+    "enabled": true,
+    "site_url": "https://www.whoshowz.in",
+    "additional_redirect_urls": [
+      "https://whoshowz.in",
+      "http://localhost:5173",
+      "http://127.0.0.1:5173",
+      "http://localhost:4173"
+    ],
+    "jwt_expiry": 3600,
+    "enable_refresh_token_rotation": true,
+    "refresh_token_reuse_interval": 10,
+    "enable_signup": true,
+    // Froggy starts every visitor on an anonymous session so progress saves from question one.
+    "enable_anonymous_sign_ins": true,
+    "enable_manual_linking": false,
+
+    "rate_limit": {
+      // Emails/hour across the project. Needs custom SMTP (see auth.email.smtp) to go above 2.
+      "email_sent": 100,
+      // Per IP per hour. Campus Wi-Fi puts hundreds of students behind one IP, so keep this
+      // high and rely on Turnstile (auth.captcha) for bot protection.
+      "anonymous_users": 500,
+      "token_refresh": 300,
+      "sign_in_sign_ups": 60,
+      "token_verifications": 60
+    },
+
+    // Enable once you have a Cloudflare Turnstile key: set the secret with
+    // `SUPABASE_AUTH_CAPTCHA_SECRET=... npm run sb -- config push --yes` and VITE_TURNSTILE_SITE_KEY
+    // for the frontend. Applies to anonymous sign-in and OTP requests.
+    "captcha": {
+      "enabled": false,
+      "provider": "turnstile",
+      "secret": "env(SUPABASE_AUTH_CAPTCHA_SECRET)"
+    },
+
+    "email": {
+      "enabled": true,
+      "double_confirm_changes": true,
+      "enable_confirmations": false,
+      "secure_password_change": false,
+      "max_frequency": "60s",
+      "otp_length": 6,
+      // 10 minutes
+      "otp_expiry": 600,
+      "template": {
+        "magic_link": {
+          "subject": "your whoShowz code: {{ .Token }} 🐸",
+          "content_path": "./supabase/templates/magic_link.html"
+        },
+        "email_change": {
+          "subject": "your whoShowz code: {{ .Token }} 🐸",
+          "content_path": "./supabase/templates/email_change.html"
+        }
+      }
+      // Production: Supabase's built-in mailer only delivers to your project's team members.
+      // Uncomment with a transactional provider (e.g. Resend: host smtp.resend.com, port 465,
+      // user "resend", pass = API key) and push with SUPABASE_AUTH_SMTP_PASS set.
+      // "smtp": {
+      //   "enabled": true,
+      //   "host": "smtp.resend.com",
+      //   "port": 465,
+      //   "user": "resend",
+      //   "pass": "env(SUPABASE_AUTH_SMTP_PASS)",
+      //   "admin_email": "froggy@whoshowz.in",
+      //   "sender_name": "Froggy from whoShowz"
+      // }
+    }
+  },
+
+  "edge_runtime": {
+    "enabled": true,
+    "policy": "per_worker",
+    "deno_version": 2
+  },
+
+  "functions": {
+    "api": {
+      "enabled": true,
+      // Public questionnaire route + new publishable keys (not JWTs): the function verifies
+      // user tokens itself (see functions/api/index.ts).
+      "verify_jwt": false,
+      "import_map": "./functions/api/deno.json",
+      "entrypoint": "./functions/api/index.ts"
+    }
+  }
+}

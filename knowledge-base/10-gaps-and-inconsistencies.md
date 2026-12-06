@@ -15,7 +15,7 @@ The tables below describe the live whoshowz.in site. Here is where each item sta
 | A8 | The FAQ now names all five factors (humour, values, energy, age and language), the same list the vibe-quiz section uses. |
 | A10 | The safety pillar uses the outdoor patio photo, not the club photo. |
 | B1 | Step 03 opens with "₹49–99 over UPI locks your seat." |
-| B2 | Email and city are pre-filled into the Google Form (`usp=pp_url`), so nothing typed is lost. |
+| B2 | Nothing typed is lost. (Originally by pre-filling the Google Form; since Dec 2026 the form is gone and Froggy saves every answer as you go.) |
 | B3 | The dead "become a host venue" and "whatsapp" links were removed. |
 | C1 | The page shows "Bangalore". The form value stays `BANGLORE` so pre-fill still matches the form. |
 | C3 | The receipts lead line has no stray space. |
