@@ -598,7 +598,7 @@ main > section { overflow-x: clip; }
 .ui-bar { flex: 1; max-width: 140px; height: 6px; border-radius: 6px; background: rgba(255, 255, 255, .15); overflow: hidden; }
 .ui-bar i { display: block; height: 100%; width: 42%; background: var(--neon); border-radius: inherit; }
 .ui-q { font-weight: 800; font-size: 1.3rem; letter-spacing: -.03em; line-height: 1.15; margin-bottom: 14px; }
-.ui-hint { font-size: .85rem; font-weight: 600; opacity: .55; margin: -8px 0 12px; }
+.ui-hint { font-size: .85rem; font-weight: 600; opacity: .68; margin: -8px 0 12px; }
 .ui-opts { display: grid; gap: 9px; }
 .ui-opts span {
   display: flex; align-items: center; justify-content: space-between;
@@ -777,7 +777,7 @@ main > section { overflow-x: clip; }
 .t-sky { background: linear-gradient(160deg, var(--sky-top), var(--sky-low)); }
 .t-sky .num { color: var(--neon); }
 .t-white { background: var(--white); color: var(--ink); }
-.t-white .num { color: var(--sky); }
+.t-white .num { color: var(--sky-deep); }
 .t-line { border: 2px solid var(--neon); }
 .t-line .num { color: var(--neon); }
 .t-photo { grid-column: 2 / span 2; grid-row: 1 / span 2; padding: 0; justify-content: flex-end; }
@@ -822,7 +822,7 @@ main > section { overflow-x: clip; }
   box-shadow: 0 10px 24px -14px rgba(0, 40, 100, .6);
 }
 .msg .who { display: block; font-weight: 800; font-size: .82rem; color: var(--sky-deep); margin-bottom: 2px; }
-.msg .who small { font-weight: 600; color: rgba(11, 11, 12, .45); }
+.msg .who small { font-weight: 600; color: rgba(11, 11, 12, .62); }
 .msg mark { background: var(--neon); color: var(--ink); padding: 0 .18em; border-radius: 4px; font-weight: 700; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .msg.me { align-self: flex-end; background: var(--neon); border-radius: 22px 22px 6px 22px; font-weight: 700; }
 .typing { align-self: flex-start; display: none; gap: 5px; padding: 14px 16px; border-radius: 22px 22px 22px 6px; background: var(--white); }
@@ -928,7 +928,7 @@ main > section { overflow-x: clip; }
 }
 .b-live { background: var(--neon); color: var(--ink); }
 .b-live .pulse { background: var(--ink); box-shadow: 0 0 0 0 rgba(11, 11, 12, .5); }
-.b-next { background: var(--sky); color: var(--white); }
+.b-next { background: var(--sky-deep); color: var(--white); }
 .b-wait { border: 1.5px solid rgba(255, 255, 255, .3); color: var(--muted); }
 .b-noise { background: var(--white); color: var(--ink); }
 .b-noise .ic { transition: transform .35s var(--spring); }
@@ -953,7 +953,7 @@ main > section { overflow-x: clip; }
 .ticket::before { left: -17px; }
 .ticket::after { right: -17px; }
 .tk-top { display: flex; justify-content: space-between; font-weight: 800; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; }
-.tk-price { font-weight: 900; font-style: italic; font-size: clamp(4.4rem, 8vw, 6.6rem); line-height: .85; letter-spacing: -.07em; margin-top: 22px; }
+.tk-price { font-weight: 900; font-style: italic; font-size: clamp(3.4rem, 6vw, 6rem); line-height: .85; letter-spacing: -.07em; margin-top: 22px; white-space: nowrap; }
 .tk-price span { opacity: .4; }
 .tk-sub { font-family: var(--f-serif); font-style: italic; font-weight: 600; font-size: 1.35rem; letter-spacing: -.02em; margin-top: 6px; }
 .ticket hr { border: 0; border-top: 2.5px dashed rgba(11, 11, 12, .35); margin: 30px -6px 24px; }
@@ -1038,11 +1038,11 @@ details[open] .ans { animation: ansIn .45s var(--ease); }
   padding: 0 18px;
 }
 .join-form input { flex: 1.4; min-width: 0; }
-.join-form input::placeholder { color: rgba(11, 11, 12, .42); }
+.join-form input::placeholder { color: rgba(11, 11, 12, .6); }
 .select { position: relative; flex: 1; min-width: 0; border-left: 1.5px solid rgba(11, 11, 12, .12); }
 .select::after { content: ""; position: absolute; right: 20px; top: 50%; width: 8px; height: 8px; border-right: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
 .select select { width: 100%; -webkit-appearance: none; appearance: none; cursor: pointer; padding-right: 40px; }
-.select select:invalid { color: rgba(11, 11, 12, .42); }
+.select select:invalid { color: rgba(11, 11, 12, .6); }
 .select select option { color: var(--ink); }
 .join-form .pill { height: 56px; padding: 0 1.6em; font-size: 1.05rem; }
 .join-form input:focus-visible, .join-form select:focus-visible { outline: none; }
