@@ -9,7 +9,10 @@ select pg_temp.is(
     where qn.slug = 'vibe' and qn.status = 'published'),
   14, 'it has 14 questions');
 
-select pg_temp.is((select count(*)::int from public.cities), 5, 'five cities are seeded');
+select pg_temp.is(
+  (select string_agg(slug || ':' || status, ',' order by sort) from public.cities),
+  'new-delhi-ncr:live,gurgaon:waitlist,jaipur:waitlist,bangalore:waitlist',
+  'cities match the landing page: New Delhi NCR live, the rest coming soon');
 
 select pg_temp.is(
   (select count(*)::int from public.questions q
@@ -31,7 +34,7 @@ select pg_temp.is(
 
 select pg_temp.is(
   jsonb_array_length(api.get_active_questionnaire('vibe') -> 'cities'),
-  5, 'the questionnaire payload includes cities');
+  4, 'the questionnaire payload includes cities');
 
 select pg_temp.throws(
   $$ select api.get_active_questionnaire('nope') $$,

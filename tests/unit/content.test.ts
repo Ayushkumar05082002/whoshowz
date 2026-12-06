@@ -3,14 +3,22 @@
  * Questionnaire content checks: the shipped migration matches the JSON it was generated from,
  * and the content only references things the app actually has (keys, actions, traits).
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { KEY_RE, TRAITS } from '@shared/rules.ts';
 import { ACTIONS } from '../../site/src/froggy/mascot/actions.ts';
 import { DOC } from './fixtures.ts';
 
-const migration = readFileSync(join(process.cwd(), 'supabase/migrations/20261206000500_content_vibe_v1.sql'), 'utf8');
+const MIGRATIONS = join(process.cwd(), 'supabase/migrations');
+const migration = readFileSync(join(MIGRATIONS, '20261206000500_content_vibe_v1.sql'), 'utf8');
+// Cities change after launch through their own migrations; the newest one that seeds them wins.
+const citiesMigration = readdirSync(MIGRATIONS)
+  .filter((f) => f.endsWith('.sql'))
+  .sort()
+  .map((f) => readFileSync(join(MIGRATIONS, f), 'utf8'))
+  .filter((sql) => sql.includes('insert into public.cities'))
+  .at(-1)!;
 
 describe('content JSON ↔ generated migration', () => {
   it('the migration publishes exactly the JSON (run `npm run content:migration` after editing it)', () => {
@@ -20,9 +28,9 @@ describe('content JSON ↔ generated migration', () => {
     expect(JSON.parse(embedded!)).toEqual(questionnaire);
   });
 
-  it('the migration seeds the same cities', () => {
+  it('the newest cities migration seeds the same cities', () => {
     for (const c of DOC.cities) {
-      expect(migration).toContain(`('${c.slug}', '${c.name.replaceAll("'", "''")}', '${c.status}', ${c.sort})`);
+      expect(citiesMigration).toContain(`('${c.slug}', '${c.name.replaceAll("'", "''")}', '${c.status}', ${c.sort})`);
     }
   });
 });
