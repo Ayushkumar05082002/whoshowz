@@ -20,10 +20,33 @@ playwright-report/
 test-results/
 blob-report/
 
-# env (only .env with non-secret defaults is committed)
-.env.local
-.env.*.local
+# env + secrets
+# Committed on purpose: .env (non-secret defaults) and .env.example (blank template).
+# Any other .env.* file (.env.local, .env.production, .env.keys, ...) stays local.
+# Real keys go in .env.local, never in .env or .env.example.
+.env.*
+!.env.example
+
+# private keys, certificates, cloud credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+*service-account*.json
+*serviceAccount*.json
+credentials.json
+*.tfvars
+.netrc
+.secrets/
 
 # supabase
 supabase/.temp/
 supabase/.branches/
+# edge function secrets (set in production with `supabase secrets set`)
+supabase/.env
+supabase/functions/.env
+supabase/functions/**/.env

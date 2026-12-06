@@ -75,6 +75,7 @@ One-time, about 20 minutes. Use a **hosted dev project** first; repeat for produ
 2. **Local settings.** `cp .env.example .env.local` and fill in:
    - `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (Project Settings → API).
    - `SUPABASE_ACCESS_TOKEN` (Account → Access Tokens), `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD`.
+   - `SUPABASE_AUTH_SMTP_PASS`, the Resend API key (step 4).
    - `.env.local` is git-ignored. Never commit it, and never put the secret/service key in a `VITE_` variable.
 3. **Link and migrate.**
    ```
@@ -83,17 +84,22 @@ One-time, about 20 minutes. Use a **hosted dev project** first; repeat for produ
    ```
    This creates the schema, RLS policies, API functions, the v1 questionnaire and the nightly clean-up of
    abandoned anonymous accounts (pg_cron).
-4. **Auth settings.** `npm run sb -- config push` applies `supabase/config.jsonc`: anonymous sign-ins on, 6-digit
-   email codes valid for 10 minutes, the branded code emails, campus-friendly rate limits and the exposed `api`
-   schema. Review the diff it shows before confirming.
-5. **Deploy the API.**
+4. **Email sender (Resend).** Do this before step 5. Free-tier projects can't use the branded code templates
+   on Supabase's built-in mailer, which also only delivers to your project's team members.
+   - In Resend, add the domain `whoshowz.in` (region Tokyo), then add the records it shows in **Vercel DNS**
+     (Vercel → Domains → whoshowz.in): MX + TXT on `send`, TXT on `resend._domainkey`, and optionally
+     `_dmarc`. Leave the root MX and SPF records alone: they belong to Zoho Mail.
+   - Once Resend shows the domain as verified, create an API key with sending access and set it as
+     `SUPABASE_AUTH_SMTP_PASS` in `.env.local`. Codes are sent from `contact@whoshowz.in` (`auth.email.smtp`).
+   - Resend's free plan allows 100 emails a day. Upgrade before launch.
+5. **Auth settings.** `npm run sb -- config push` applies `supabase/config.jsonc`: the Resend sender, anonymous
+   sign-ins on, 6-digit email codes valid for 10 minutes, the branded code emails, campus-friendly rate limits
+   and the exposed `api` schema. Review the diff it shows before confirming.
+6. **Deploy the API.**
    ```
    npm run sb -- secrets set ALLOWED_ORIGINS=https://www.whoshowz.in,http://localhost:5173
    npm run fn:deploy
    ```
-6. **Email that reaches real people.** Supabase's built-in mailer only delivers to your project's team members
-   and is heavily rate-limited, which is fine for dev. For launch, set up a sender (for example Resend), uncomment
-   `auth.email.smtp` in `supabase/config.jsonc`, and push again with `SUPABASE_AUTH_SMTP_PASS` set.
 7. **Bot protection (recommended before launch).** Create a Cloudflare Turnstile widget, set
    `VITE_TURNSTILE_SITE_KEY`, set `"enabled": true` under `auth.captcha`, and push with
    `SUPABASE_AUTH_CAPTCHA_SECRET` set.

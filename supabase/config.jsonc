@@ -62,7 +62,9 @@
     "email": {
       "enabled": true,
       "double_confirm_changes": true,
-      "enable_confirmations": false,
+      // Must stay true: with it off (autoconfirm), Supabase confirms an email added to an anonymous
+      // account instantly, with no code sent, so anyone could claim any address.
+      "enable_confirmations": true,
       "secure_password_change": false,
       "max_frequency": "60s",
       "otp_length": 6,
@@ -77,19 +79,20 @@
           "subject": "your whoShowz code: {{ .Token }} 🐸",
           "content_path": "./supabase/templates/email_change.html"
         }
+      },
+      // Login codes go out through Resend (domain whoshowz.in, verified via DNS records in Vercel).
+      // Required: Supabase's built-in mailer only delivers to project team members, and free-tier
+      // projects can't use the custom templates above without custom SMTP.
+      // `pass` is the Resend API key (sending access), read from SUPABASE_AUTH_SMTP_PASS in .env.local.
+      "smtp": {
+        "enabled": true,
+        "host": "smtp.resend.com",
+        "port": 465,
+        "user": "resend",
+        "pass": "env(SUPABASE_AUTH_SMTP_PASS)",
+        "admin_email": "contact@whoshowz.in",
+        "sender_name": "Froggy from whoShowz"
       }
-      // Production: Supabase's built-in mailer only delivers to your project's team members.
-      // Uncomment with a transactional provider (e.g. Resend: host smtp.resend.com, port 465,
-      // user "resend", pass = API key) and push with SUPABASE_AUTH_SMTP_PASS set.
-      // "smtp": {
-      //   "enabled": true,
-      //   "host": "smtp.resend.com",
-      //   "port": 465,
-      //   "user": "resend",
-      //   "pass": "env(SUPABASE_AUTH_SMTP_PASS)",
-      //   "admin_email": "froggy@whoshowz.in",
-      //   "sender_name": "Froggy from whoShowz"
-      // }
     }
   },
 
