@@ -236,10 +236,9 @@
     { "key": "the_side_quest_scout", "name": "the side-quest scout", "emoji": "🧭", "blurb": "always first to find the new spot. your table will be full of curious, say-yes people.", "centroid": { "energy": 0.2, "depth": 0.3, "spontaneity": 0.4, "novelty": 0.8, "directness": 0.0, "pace": 0.1 } }
   ],
   "cities": [
-    { "slug": "muj-jaipur", "name": "MUJ (Manipal Univ. Jaipur)", "status": "live", "sort": 10 },
-    { "slug": "gurgaon", "name": "Gurgaon", "status": "next", "sort": 20 },
+    { "slug": "new-delhi-ncr", "name": "New Delhi NCR", "status": "live", "sort": 10 },
+    { "slug": "gurgaon", "name": "Gurgaon", "status": "waitlist", "sort": 20 },
     { "slug": "jaipur", "name": "Jaipur", "status": "waitlist", "sort": 30 },
-    { "slug": "bangalore", "name": "Bangalore", "status": "waitlist", "sort": 40 },
-    { "slug": "delhi", "name": "Delhi", "status": "waitlist", "sort": 50 }
+    { "slug": "bangalore", "name": "Bangalore", "status": "waitlist", "sort": 40 }
   ]
 }

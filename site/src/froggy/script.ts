@@ -202,6 +202,5 @@ export const LANGUAGE_LABELS: Record<Language, string> = {
 export function cityName(slug: string | null, other: string | null, cities: CityDTO[]): string {
   if (other) return other;
   const c = cities.find((x) => x.slug === slug);
-  if (!c) return slug ?? '';
-  return c.slug === 'muj-jaipur' ? 'MUJ' : c.name;
+  return c ? c.name : (slug ?? '');
 }

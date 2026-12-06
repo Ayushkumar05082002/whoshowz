@@ -80,7 +80,7 @@ begin
   where id = p_user;
   perform api.upsert_profile(p_user, jsonb_build_object(
     'displayName', 'Test',
-    'citySlug', 'muj-jaipur',
+    'citySlug', 'new-delhi-ncr',
     'ageBracket', '21_24',
     'gender', 'prefer_not',
     'languages', jsonb_build_array('english'),
