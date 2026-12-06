@@ -861,7 +861,6 @@ main > section { overflow-x: clip; }
 .ticket::after { right: -17px; }
 .tk-top { display: flex; justify-content: space-between; font-weight: 800; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; }
 .tk-price { font-weight: 900; font-style: italic; font-size: clamp(3.4rem, 6vw, 6rem); line-height: .85; letter-spacing: -.07em; margin-top: 22px; white-space: nowrap; }
-.tk-price span { opacity: .4; }
 .tk-sub { font-family: var(--f-serif); font-style: italic; font-weight: 600; font-size: 1.35rem; letter-spacing: -.02em; margin-top: 6px; }
 .ticket hr { border: 0; border-top: 2.5px dashed rgba(11, 11, 12, .35); margin: 30px -6px 24px; }
 .tk-list { display: grid; gap: 12px; margin-bottom: 26px; }
