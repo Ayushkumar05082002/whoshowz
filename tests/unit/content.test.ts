@@ -17,7 +17,8 @@ const citiesMigration = readdirSync(MIGRATIONS)
   .filter((f) => f.endsWith('.sql'))
   .sort()
   .map((f) => readFileSync(join(MIGRATIONS, f), 'utf8'))
-  .filter((sql) => sql.includes('insert into public.cities'))
+  // the seeds, not hq's admin_save_city (which inserts one city with its values on the next line)
+  .filter((sql) => /insert into public\.cities \(slug, name, status, sort\) values\r?\n/.test(sql))
   .at(-1)!;
 
 describe('content JSON ↔ generated migration', () => {

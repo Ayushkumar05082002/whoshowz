@@ -93,6 +93,7 @@ export const LINES = {
 
   askEmail: "and your email? i'll send a *6-digit code* to make it official 🔐",
   emailHelp: 'this also lets you pick up where you left off on any device.',
+  newsOptIn: 'also email me about new tables & city launches (optional)',
   emailInvalid: "hmm, that email doesn't look right 🤔",
   emailSend: 'send my code',
   emailExists: "ooh, {email} already has a whoShowz account! i sent a code to sign you in instead — your answers come with you 🧳",
@@ -118,10 +119,10 @@ export const LINES = {
   submitting: ['crunching your vibe… 🧮', 'consulting the lily pad council… 🐸'],
   done: "you're awesome, {name}! i've got everything i need. now let me find your kind of people! 💛",
   doneVibe: 'your vibe',
-  doneNextLive: "applications are reviewed in 24–48 hrs — your table invite lands on whatsapp at **{whatsapp}** 📲",
-  doneNextWait: "you're on the list! the moment we open in **{city}**, your invite lands on whatsapp at **{whatsapp}** 📲",
+  doneNextLive: 'pick a night & lock your seat — i build your table, and the venue drops on whatsapp at **{whatsapp}** 12 hrs before 📲',
+  doneNextWait: "you're on the list! the moment we open in **{city}**, you'll hear on whatsapp at **{whatsapp}** 📲 meanwhile, delhi ncr tables are open to you 👀",
+  doneTables: 'show me my tables →',
   doneEdit: 'tweak my answers',
-  doneBack: 'back to the site',
 
   review: 'here’s everything you told me ✏️ tap anything to change it',
   reviewLocked: "your table's already being set, so answers are locked 🔒 DM us on instagram if something's changed",

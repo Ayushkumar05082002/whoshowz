@@ -83,10 +83,10 @@ export async function walk(page: Page, opts: { until?: string; onStep?: (s: Step
   throw new Error(`flow did not finish: ${seen.map((s) => s.step).join(' → ')}`);
 }
 
-/** axe (WCAG 2.1 AA) on the open dialog. */
-export async function expectAccessible(page: Page, label: string) {
+/** axe (WCAG 2.1 AA) on Froggy's open dialog, or on another part of the page. */
+export async function expectAccessible(page: Page, label: string, include = 'dialog.fg') {
   const { violations } = await new AxeBuilder({ page })
-    .include('dialog.fg')
+    .include(include)
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
   const summary = violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`);
@@ -95,6 +95,6 @@ export async function expectAccessible(page: Page, label: string) {
 
 export const mockDb = (page: Page) =>
   page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null') as {
-    users: Record<string, { email: string | null; isAnonymous: boolean; profile: Record<string, unknown> | null; response: { status: string; answers: Record<string, { options: string[]; scale: number | null }>; result: { archetype: { key: string } | null } | null } | null }>;
+    users: Record<string, { email: string | null; isAnonymous: boolean; profile: Record<string, unknown> | null; response: { status: string; answers: Record<string, { options: string[]; scale: number | null }>; result: { archetype: { key: string; name: string; emoji: string } | null } | null } | null }>;
     session: string | null;
   } | null, MOCK_KEY);

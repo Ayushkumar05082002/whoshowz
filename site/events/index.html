@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>tables this week — whoShowz</title>
+  <meta name="description" content="Dinners, drinks and side quests in New Delhi NCR with five strangers matched to your vibe. One price, all-in. Pick a night, lock your seat.">
+  <meta name="theme-color" content="#1B9FF5">
+  <meta property="og:title" content="this week's tables — whoShowz">
+  <meta property="og:description" content="Five strangers. One table. Matched on vibe, not photos. Pick a night and lock your seat.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="%VITE_SITE_URL%/events/">
+  <meta property="og:image" content="%VITE_SITE_URL%/og.jpg">
+  <meta property="og:image:alt" content="Five friends raising glasses over dinner at a whoShowz table">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="%VITE_SITE_URL%/og.jpg">
+  <link rel="canonical" href="%VITE_SITE_URL%/events/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%231B9FF5'/%3E%3Cg stroke='%23F4F83A' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M24 9v30M9 24h30M13.4 13.4l21.2 21.2M34.6 13.4 13.4 34.6'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,600;1,9..144,700&family=Inter+Tight:ital,wght@0,400..900;1,700..900&display=swap">
+  <link rel="stylesheet" href="../src/events/events.css">
+  <!-- hold the first frame until the hero (and the quiz handoff below) is in, so the vibe card can morph in -->
+  <link rel="expect" href="#hero-end" blocking="render">
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="ev-page">
+
+<a class="skip" href="#list">skip to the tables</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-ast" viewBox="0 0 48 48"><g stroke="currentColor" stroke-width="7" stroke-linecap="round"><path d="M24 5v38M5 24h38M10.6 10.6l26.8 26.8M37.4 10.6 10.6 37.4"/></g></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="d-spark" viewBox="0 0 70 60"><path d="M8 46l19-5M14 19l17 15M39 5l-1 23" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="ev-nav">
+  <div class="wrap ev-nav-inner">
+    <a class="logo" href="/" aria-label="whoShowz — home">
+      <svg class="logo-mark" aria-hidden="true"><use href="#i-ast"/></svg>
+      <span class="logo-word"><span>who</span><b>Showz</b></span>
+    </a>
+    <nav class="ev-nav-links" aria-label="Primary">
+      <a href="/#how">how it works</a>
+      <a href="#faq">faq</a>
+    </nav>
+    <button class="pill pill-ink ev-nav-cta" id="nav-cta" type="button" data-froggy="events-nav">get my picks</button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- your booked / held seats: first thing a returning booker sees (filled once their bookings load) -->
+<section class="ev-seats" id="seats" aria-label="your seats" hidden></section>
+
+<!-- ============ hero: public by default; the quiz handoff paints the personal one ============ -->
+<section class="ev-hero sky" id="top" aria-labelledby="hero-title">
+  <div class="clouds c-soft" aria-hidden="true"></div>
+  <div class="wrap ev-hero-inner">
+    <div class="ev-hero-copy">
+      <p class="ev-kick" id="hero-kick">this week in new delhi ncr</p>
+      <h1 class="ev-title" id="hero-title">tables worth <em class="serif">showing up</em> for</h1>
+      <p class="ev-sub" id="hero-sub">dinners, drinks &amp; side quests with five strangers froggy matched to you. one price, all-in.</p>
+    </div>
+    <div class="ev-side">
+      <div class="ev-vibe" id="vibe" hidden>
+        <span class="ev-vibe-emo" id="vibe-emo" aria-hidden="true"></span>
+        <p class="ev-vibe-kick">your vibe</p>
+        <p class="ev-vibe-name" id="vibe-name"></p>
+      </div>
+      <div class="ev-banner" id="hero-banner">
+        <div class="ev-banner-card">
+          <img class="ev-banner-frog" src="../assets/img/froggy/froggy-head-128.webp" width="64" height="64" alt="" decoding="async">
+          <div class="ev-banner-copy">
+            <p class="ev-banner-title">get your picks in ~4 min</p>
+            <p class="ev-banner-body">answer froggy's vibe check and we'll show you the tables you'd actually click at.</p>
+          </div>
+          <button class="pill pill-ink ev-banner-cta" type="button" data-froggy="events-hero">take the vibe check →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap ev-picks" id="picks" hidden></div>
+  <script>
+    // Straight from the quiz: paint the personal hero before the first frame (sessionStorage,
+    // written by Froggy; keys and lines mirror shared/handoff.ts and events/copy.ts — see
+    // tests/unit/events.test.ts). Contact details are never in the handoff.
+    (function () {
+      var d = document.documentElement;
+      try { if (localStorage.getItem('whoshowz-froggy-auth')) d.classList.add('ws-session'); } catch (e) {}
+      try {
+        var h = JSON.parse(sessionStorage.getItem('ws:handoff') || 'null');
+        var now = Date.now();
+        if (!h || typeof h.at !== 'number' || now - h.at > 1800000 || now < h.at - 60000) return;
+        var a = h.result && h.result.archetype;
+        if (!a) return;
+        var $ = function (id) { return document.getElementById(id); };
+        d.classList.add('ws-handoff');
+        $('vibe-emo').textContent = a.emoji;
+        $('vibe-name').textContent = a.name;
+        $('vibe').hidden = false;
+        $('hero-banner').hidden = true;
+        $('hero-kick').textContent = "froggy's picks · new delhi ncr";
+        var t = $('hero-title');
+        var em = document.createElement('em');
+        em.className = 'serif';
+        em.textContent = 'out there';
+        t.textContent = (typeof h.name === 'string' && h.name ? h.name + ', ' : '') + 'your people are ';
+        t.append(em, ' 👀');
+        $('hero-sub').textContent = 'froggy picked these for you. tap one, lock your seat — your table builds itself.';
+        $('top').setAttribute('data-state', 'personal');
+      } catch (e) {}
+    })();
+  </script>
+  <span id="hero-end" hidden></span>
+</section>
+
+
+<div class="ev-trust">
+  <ul class="wrap ev-trust-list" aria-label="good to know">
+    <li>🏙 public venues</li>
+    <li>⚖️ balanced tables</li>
+    <li>💛 women-only tables</li>
+    <li>🎟 one price, all-in</li>
+  </ul>
+</div>
+
+<div class="ev-chips" id="chips"></div>
+<div class="wrap ev-meta">
+  <p class="ev-count" id="count" aria-live="polite"></p>
+  <div class="ev-applied" id="applied" hidden></div>
+</div>
+
+<div class="wrap ev-list" id="list" tabindex="-1" aria-busy="true">
+  <div class="day n3" aria-hidden="true">
+    <p class="day-h day-skel">&nbsp;</p>
+    <div class="day-grid">
+      <div class="card card-skel"><div class="card-media"></div><div class="card-body"><i></i><i></i><i></i></div></div>
+      <div class="card card-skel"><div class="card-media"></div><div class="card-body"><i></i><i></i><i></i></div></div>
+      <div class="card card-skel"><div class="card-media"></div><div class="card-body"><i></i><i></i><i></i></div></div>
+    </div>
+  </div>
+  <noscript><p class="ev-empty">the tables need javascript to load. turn it on — or DM <a href="https://www.instagram.com/whoshowz/"><b>@whoshowz</b></a> on instagram and we'll save your seat.</p></noscript>
+</div>
+
+<!-- ============ faq ============ -->
+<section class="ev-faq" id="faq" aria-labelledby="faq-title">
+  <div class="wrap">
+    <h2 class="ev-h2" id="faq-title">good to know</h2>
+    <div class="ev-faq-list">
+      <details name="faq" open>
+        <summary>what does the price cover?</summary>
+        <div class="ans">your seat at a table of ~6 that froggy matched on vibe, the venue booking and froggy's icebreakers. food and drinks are on you at the venue — every table shows a rough spend. partner events (pottery, run clubs…) say exactly what's included.</div>
+      </details>
+      <details name="faq">
+        <summary>do i come alone?</summary>
+        <div class="ans">yes — that's the point. everyone at your table comes solo, and froggy balances who sits with whom so nobody's the odd one out.</div>
+      </details>
+      <details name="faq">
+        <summary>can i cancel?</summary>
+        <div class="ans">seats are <b>non-refundable if you cancel</b> — tap “can't make it?” and your seat goes back to the pool for someone else. if <b>we</b> cancel, or your table can't form (fewer than 4 people), you get <b>100% back automatically</b>, no forms. <a class="ev-link" href="/legal/refunds/">refund policy</a></div>
+      </details>
+      <details name="faq">
+        <summary>how does froggy match tables?</summary>
+        <div class="ans">from your vibe check: energy, how deep you like to go, what you're into, age and language. we balance every table so it's not six of the same person — and never on looks.</div>
+      </details>
+      <details name="faq">
+        <summary>when do i find out where it is?</summary>
+        <div class="ans">matched tables: the exact spot drops 12 hours before, here and on whatsapp. partner events show the venue up front.</div>
+      </details>
+      <details name="faq">
+        <summary>is it safe?</summary>
+        <div class="ans">always a public venue — cafés, bars, studios, never someone's home. women-only tables are a tap away, and if anything feels off, message us on instagram <a class="ev-link" href="https://www.instagram.com/whoshowz/">@whoshowz</a>.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="ev-foot">
+  <div class="wrap">
+    <div class="ev-foot-top">
+      <a class="logo" href="/" aria-label="whoShowz — home"><svg class="logo-mark" aria-hidden="true"><use href="#i-ast"/></svg><span class="logo-word"><span>who</span><b>Showz</b></span></a>
+      <nav aria-label="Footer">
+        <a href="/">home</a>
+        <a href="/legal/terms/">terms</a>
+        <a href="/legal/privacy/">privacy</a>
+        <a href="/legal/refunds/">refunds &amp; cancellations</a>
+        <a href="/legal/contact/">contact</a>
+        <a href="https://www.instagram.com/whoshowz/" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-ig"/></svg> @whoshowz</a>
+      </nav>
+    </div>
+    <p class="ev-foot-small">© 2026 whoShowz. made for india · payments by Razorpay</p>
+  </div>
+</footer>
+
+<!-- dialogs, in the order they can stack (toasts land in the last open one) -->
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title"></dialog>
+<dialog class="confirm sky" id="confirm" aria-labelledby="confirm-title"></dialog>
+<dialog class="filters" id="filters" aria-labelledby="filters-title"></dialog>
+<dialog class="release" id="release" aria-labelledby="release-title"></dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="../src/events/main.ts"></script>
+</body>
+</html>

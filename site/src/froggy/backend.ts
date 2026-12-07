@@ -50,28 +50,8 @@ export interface Backend {
   deleteMe(): Promise<void>;
 }
 
-/**
- * Every failure surfaces as an ApiError. status 0 = network/timeout. `code` is the API's error
- * code (contract.ts ErrorCode) or a Supabase Auth code (e.g. otp_expired, over_email_send_rate_limit).
- */
-export class ApiError extends Error {
-  override name = 'ApiError';
-  constructor(
-    readonly status: number,
-    readonly code: string,
-    message: string,
-    readonly details?: unknown,
-    readonly requestId?: string,
-  ) {
-    super(message);
-  }
-
-  get transient(): boolean {
-    return this.status === 0 || this.status === 408 || this.status === 429 || this.status >= 500;
-  }
-}
-
-export const isApiError = (e: unknown): e is ApiError => e instanceof ApiError;
+export { ApiError, isApiError } from '../shared/http.ts';
+import { isApiError } from '../shared/http.ts';
 
 /** Keys the server reports missing on submit (WS412): question keys, `profile.*`, `account.email`. */
 export function missingFrom(err: unknown): string[] {

@@ -2,7 +2,8 @@
  * The real backend: Supabase Auth (anonymous sessions → email OTP) + the `api` Edge Function.
  * Uses @supabase/auth-js on its own (not all of supabase-js) to keep Froggy's chunk small.
  */
-import { GoTrueClient, isAuthApiError, type User } from '@supabase/auth-js';
+import { isAuthApiError, type GoTrueClient, type User } from '@supabase/auth-js';
+import { authClient } from '../shared/auth.ts';
 import type {
   MeDTO, ProfileDTO, ProfilePatch, QuestionnaireDTO, ResponseDTO, SaveAnswerResultDTO,
 } from '@shared/contract.ts';
@@ -41,14 +42,7 @@ export class SupabaseBackend implements Backend {
     /** Where Turnstile may render a challenge, if Cloudflare asks for one. */
     private readonly captchaHost: () => HTMLElement,
   ) {
-    this.auth = new GoTrueClient({
-      url: `${cfg.supabaseUrl}/auth/v1`,
-      headers: { apikey: cfg.publishableKey },
-      storageKey: 'whoshowz-froggy-auth',
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: false,
-    });
+    this.auth = authClient(cfg);
     this.auth.onAuthStateChange((_event, session) => {
       this.user = session?.user ? toUser(session.user) : null;
     });

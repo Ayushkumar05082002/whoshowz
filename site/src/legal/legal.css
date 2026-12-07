@@ -1,0 +1,19 @@
+/* whoShowz — policy pages (/legal/*): plain, readable, on brand */
+@import "../shared/base.css";
+
+body { background: var(--sky); color: var(--ink); }
+.lg { width: min(100% - 2 * var(--pad), 760px); margin: 0 auto; padding: 28px 0 64px; }
+.lg-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; }
+.lg-nav a { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.lg-card {
+  padding: 26px 24px 30px;
+  background: var(--white); border: 3px solid var(--ink); border-radius: 22px; box-shadow: 6px 6px 0 var(--ink);
+}
+.lg h1 { font-weight: 900; font-style: italic; font-size: clamp(2rem, 7vw, 3rem); line-height: .95; letter-spacing: -.05em; }
+.lg h2 { margin-top: 26px; font-weight: 900; font-size: 1.2rem; letter-spacing: -.02em; }
+.lg p, .lg li { margin-top: 10px; font-weight: 500; }
+.lg ul { padding-left: 1.2em; list-style: disc; }
+.lg a { text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+.lg-draft { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: var(--neon); border: 2px solid var(--ink); font-weight: 700; }
+.lg-meta { margin-top: 8px; color: #4a4a52; font-weight: 600; }
+:focus-visible { outline-color: var(--ink); }

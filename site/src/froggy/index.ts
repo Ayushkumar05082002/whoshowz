@@ -1,11 +1,13 @@
 /**
- * Froggy's public entry (lazy-loaded by the landing page — see landing/froggy-launcher.ts).
+ * Froggy's public entry (lazy-loaded by the landing and events pages — see shared/froggy-launcher.ts).
  *   openFroggy({ city: 'gurgaon' })   opens the chat
  *   prefetchFroggy()                  warms images + the questionnaire on intent
  */
 import './froggy.css';
 import './mascot/mascot.css';
 import { FroggyApp, type OpenOptions } from './app.ts';
+
+export type { FroggyDone, OpenOptions } from './app.ts';
 import type { Backend } from './backend.ts';
 import { readConfig } from './config.ts';
 import { SupabaseBackend } from './supabase.ts';

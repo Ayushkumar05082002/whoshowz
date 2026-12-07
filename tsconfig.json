@@ -14,6 +14,8 @@
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
     "skipLibCheck": true,
     "noEmit": true,
     "paths": {
@@ -23,10 +25,16 @@
   },
   "include": [
     "site/src/**/*.ts",
+    "site/src/**/*.tsx",
     "tests/unit/**/*.ts",
+    "tests/unit/**/*.tsx",
     "tests/e2e/**/*.ts",
     "supabase/functions/_shared/contract.ts",
     "supabase/functions/_shared/rules.ts",
+    "supabase/functions/_shared/admin-contract.ts",
+    "supabase/functions/_shared/admin-perms.ts",
+    "supabase/functions/_shared/settings.ts",
+    "supabase/functions/_shared/pods.ts",
     "vite.config.ts",
     "vitest.config.ts",
     "playwright.config.ts"

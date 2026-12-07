@@ -10,8 +10,9 @@ export default defineConfig({
       '@content': fromRoot('supabase/content'),
     },
   },
+  oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
   test: {
-    include: ['tests/unit/**/*.test.ts'],
+    include: ['tests/unit/**/*.test.{ts,tsx}'],
     environment: 'happy-dom',
     restoreMocks: true,
   },

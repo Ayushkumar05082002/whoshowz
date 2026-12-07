@@ -2,7 +2,7 @@
   "name": "whoshowz",
   "private": true,
   "version": "1.0.0",
-  "description": "whoShowz landing page + Froggy, the Save-my-seat personality quiz (Vite + TypeScript, Supabase).",
+  "description": "whoShowz landing page, Froggy (the Save-my-seat personality quiz) and the events page (Vite + TypeScript, Supabase, Razorpay).",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"
@@ -20,13 +20,17 @@
     "test:fn": "deno test --allow-env --config supabase/functions/api/deno.json supabase/functions/api/",
     "check:fn": "deno check --config supabase/functions/api/deno.json supabase/functions/api/index.ts",
     "assets": "node scripts/build-assets.mjs",
+    "assets:events": "node scripts/build-event-covers.mjs",
     "content:migration": "node scripts/gen-content-migration.mjs",
+    "events:sample-sql": "node scripts/gen-sample-events.mjs",
     "db:push": "node --env-file-if-exists=.env.local scripts/supabase.mjs db push --remote",
     "fn:deploy": "node --env-file-if-exists=.env.local scripts/supabase.mjs functions deploy api --use-api --no-verify-jwt",
     "sb": "node --env-file-if-exists=.env.local scripts/supabase.mjs"
   },
   "dependencies": {
+    "@preact/signals": "^2.11.4",
     "@supabase/auth-js": "^2.120.0",
+    "preact": "^11.3.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

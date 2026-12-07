@@ -6,10 +6,11 @@ The weekly gatherings turning strangers into friends. Made for India.
 
 | Path | What it is |
 |------|------------|
-| [`site/`](site/) | The landing page and **Froggy**, the "save my seat" chat (Vite + TypeScript). See [`site/README.md`](site/README.md). |
-| [`supabase/`](supabase/) | The backend: Postgres migrations (schema, RLS, API functions, scoring, content), the `api` Edge Function, auth config and email templates. |
+| [`site/`](site/) | The landing page, **Froggy** (the "save my seat" chat), the **events page** (`/events/`: pick a table, pay for a seat), **hq** (`/admin/`: the team's control panel, Preact), the email-preferences page and the policy pages (Vite + TypeScript). See [`site/README.md`](site/README.md). |
+| [`supabase/`](supabase/) | The backend: Postgres migrations (schema, RLS, API functions, scoring, content, events, bookings, payments, staff and roles, pods, messages), the `api` Edge Function (Razorpay, Resend, WhatsApp, hq's API), auth config and email templates. |
+| [`docs/admin-guide.md`](docs/admin-guide.md) | For the team: running everything from hq, the weekly routine, messages, setting up Razorpay, Resend and WhatsApp, going live, fixing payments. |
 | [`tests/`](tests/) | Unit tests (Vitest) and end-to-end tests (Playwright + axe). Database tests live in `supabase/tests/`. |
-| [`scripts/`](scripts/) | Image pipeline, content → migration generator, DB test runner, Supabase CLI wrapper. |
+| [`scripts/`](scripts/) | Image pipeline, content → migration generator, sample-events SQL, DB test runner, Supabase CLI wrapper. |
 | [`knowledge-base/`](knowledge-base/) | The product content, taken from whoshowz.in. The site's copy comes from here. |
 | `*.png` in the root | Design references and the source art for Froggy and the sky (not shipped; `npm run assets` exports web versions). |
 
@@ -24,7 +25,16 @@ npm run dev
 
 Open http://localhost:5173/ and press **save my seat**. Without Supabase settings, the dev server runs Froggy on an
 in-browser **mock backend** (answers are kept in `localStorage`; any 6-digit code works except `000000`;
-`taken@example.com` behaves like an existing account). To use the real backend, follow [Backend setup](#backend-setup).
+`taken@example.com` behaves like an existing account). The events page, http://localhost:5173/events/, runs on a
+mock too: the sample tables (`supabase/content/events.sample.json`, dated from today) and a fake checkout where
+you choose pay, fail or close. So does hq, http://localhost:5173/admin/: sign in as `owner@whoshowz.in` (or `ops@`,
+`finance@`, `support@`, `viewer@`), code `123456`, then `123456` again for the authenticator. Its demo data lives in
+the tab and starts fresh in a new one. To use the real backend, follow [Backend setup](#backend-setup).
+
+Once `.env.local` has Supabase settings, `npm run dev` talks to that project instead. The events page then needs the
+events migrations and the current `api` function deployed there (`npm run db:push`, `npm run fn:deploy`), or it can't
+load any tables. To keep using the mocks, start the dev server with `VITE_FROGGY_MOCK=1` (PowerShell:
+`$env:VITE_FROGGY_MOCK='1'; npm run dev`).
 
 ## Scripts
 
@@ -37,7 +47,9 @@ in-browser **mock backend** (answers are kept in `localStorage`; any 6-digit cod
 | `npm run test:fn` · `check:fn` | Deno tests and type check for the Edge Function |
 | `npm run test:e2e` | Playwright (desktop + Pixel 7) against a mock-backed production build, with axe accessibility scans. First run: `npx playwright install chromium`. |
 | `npm run assets` | Re-exports Froggy and the sky from the source PNGs (WebP + fallbacks) |
+| `npm run assets:events` | Re-exports the default event covers (one per format) from the landing photos |
 | `npm run content:migration -- <json> <YYYYMMDDHHMMSS>` | Turns a questionnaire JSON into a migration |
+| `npm run events:sample-sql` | Prints SQL that adds the sample tables to a dev project as drafts (see `docs/admin-guide.md`) |
 | `npm run db:push` · `fn:deploy` · `sb -- <args>` | Supabase CLI with `.env.local` loaded (see below) |
 
 CI (`.github/workflows/ci.yml`) runs all of the above except the deploys.
@@ -47,13 +59,14 @@ CI (`.github/workflows/ci.yml`) runs all of the above except the deploys.
 ```
 landing page ──(click "save my seat", lazy-loads)──▶ Froggy (site/src/froggy)
                                                       │  anonymous session → email 6-digit code
-                                                      ▼
-                         Supabase Auth ◀──────────────┤
+                                                      │  done → "show me my tables" ──▶ /events/ (picks, list, booking)
+                                                      ▼                                     │ Razorpay Checkout (UPI first)
+                         Supabase Auth ◀──────────────┤◀────────────────────────────────────┘
                                                       │  HTTPS + JWT
                                                       ▼
-                         Edge Function `api` (Hono + Zod) ──service role──▶ api.* SQL functions
-                                                                              │ (validation, ownership,
-                                                                              ▼  locking, scoring)
+   Razorpay ──webhook──▶ Edge Function `api` (Hono + Zod) ──service role──▶ api.* SQL functions
+            ◀─orders, refunds─┘   ▲ every 5 min (pg_cron)                     │ (validation, ownership,
+                                  └─ jobs: refunds, missed payments           ▼  locking, scoring, seats)
                                                                          Postgres + RLS
 ```
 
@@ -66,6 +79,11 @@ landing page ──(click "save my seat", lazy-loads)──▶ Froggy (site/src/
   `private.publish_questionnaire`. Responses stay pinned to the version they answered.
 - **Saving is optimistic.** Answers save in the background through a queue that coalesces, persists to
   `localStorage`, and retries with backoff when offline, so closing the tab mid-quiz loses nothing.
+- **Seats are paid, and the webhook decides.** Booking holds a seat for 15 minutes and opens Razorpay. The seat is
+  confirmed by whichever arrives first: Checkout's signed response, the redirect callback, or Razorpay's webhook.
+  A payment that can't buy a seat (a late payment for a full table, a double payment) is refunded automatically, and
+  so is every seat when the team cancels a table. The list API is public and cacheable; picks are computed in the
+  browser from the quiz result. Venues of matched tables reach only confirmed guests, 12 hours before.
 
 ## Backend setup
 
@@ -103,13 +121,15 @@ One-time, about 20 minutes. Use a **hosted dev project** first; repeat for produ
 7. **Bot protection (recommended before launch).** Create a Cloudflare Turnstile widget, set
    `VITE_TURNSTILE_SITE_KEY`, set `"enabled": true` under `auth.captcha`, and push with
    `SUPABASE_AUTH_CAPTCHA_SECRET` set.
-8. **Team access to responses.** Sign in through Froggy once, then in the SQL editor:
-   ```sql
-   update auth.users set raw_app_meta_data = raw_app_meta_data || '{"role":"admin"}'
-   where email = 'teammate@whoshowz.in';
-   ```
-   After signing in again, `GET /functions/v1/api/v1/admin/responses` (paged, filter by `city` / `status`)
-   returns responses with profiles and results.
+8. **hq, payments and messages.** Follow [Setup in `docs/admin-guide.md`](docs/admin-guide.md#setup):
+   - authenticator codes for hq (`config push`);
+   - the first owner (`select private.grant_staff('you@whoshowz.in', 'owner')`);
+   - the Razorpay keys and webhook, and the two Vault secrets for the per-minute job;
+   - Resend sending and its webhook, and the unsubscribe secret;
+   - the WhatsApp Cloud API with its templates.
+
+   Each part is optional until you need it. Without Razorpay, paid tables offer "notify me". Without
+   Resend or WhatsApp, messages wait in the outbox. The quiz is unaffected.
 
 ## Changing the questions
 
@@ -122,6 +142,8 @@ questionnaire content (Froggy's greetings, errors, basics) lives in `site/src/fr
 ## Privacy
 
 - Under-18s are stopped at the age question, and anything they entered is deleted.
-- `DELETE /v1/me` removes a person's account and everything attached to it (for DPDP requests).
+- `DELETE /v1/me` removes a person's account and everything attached to it (for DPDP requests). Their upcoming
+  seats are released first. Booking and payment rows stay without the person attached, so seat counts and refunds
+  still add up.
 - Anonymous sessions that never finish are deleted after 30 days of inactivity.
 - Logs carry request ids, never answers, emails or phone numbers.

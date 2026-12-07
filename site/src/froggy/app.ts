@@ -12,6 +12,7 @@ import {
 } from '@shared/rules.ts';
 import { confetti } from '../shared/confetti.ts';
 import { h, plain, reducedMotion, rich } from '../shared/dom.ts';
+import { writeHandoff } from '../shared/handoff.ts';
 import { toast } from '../shared/toast.ts';
 import { ApiError, isApiError, missingFrom, type Backend } from './backend.ts';
 import { ConfigError } from './config.ts';
@@ -36,7 +37,24 @@ export interface OpenOptions {
   /** City slug picked on the landing page ('other' = not listed). */
   city?: string;
   returnFocus?: HTMLElement;
+  /**
+   * For pages that stay put after the quiz (/events/): the done button closes Froggy and calls
+   * this once the dialog's history entry is gone. Without it, done hands off to /events/.
+   */
+  onDone?: (done: FroggyDone) => void;
+  /** The done button's label when `onDone` is set (e.g. "back to friday's dinner →"). */
+  doneLabel?: string;
 }
+
+/** What the quiz hands back to the page that opened it. */
+export interface FroggyDone {
+  name: string | null;
+  result: ResultDTO | null;
+  profile: ProfileDTO;
+}
+
+/** Where "show me my tables" goes. */
+export const EVENTS_PATH = '/events/';
 
 interface Carry {
   /** The user's answer, echoed as a "me" bubble. */
@@ -47,6 +65,14 @@ interface Carry {
 }
 
 const IDLE_NUDGE_MS = 25_000;
+
+let eventsPrefetched = false;
+/** Warms /events/ while the reveal plays, so "show me my tables" opens straight away. */
+function prefetchEvents(): void {
+  if (eventsPrefetched || location.pathname.startsWith(EVENTS_PATH)) return;
+  eventsPrefetched = true;
+  document.head.append(h('link', { attrs: { rel: 'prefetch', href: EVENTS_PATH } }));
+}
 
 const emptyProfile = (): ProfileDTO => ({
   displayName: null, citySlug: null, cityOther: null, ageBracket: null, gender: null,
@@ -66,6 +92,8 @@ export class FroggyApp {
   private mode: 'flow' | 'edit' = 'flow';
   private walking = false;
   private emailMode: 'link' | 'signin' = 'link';
+  /** Froggy's unticked "email me about new tables" box; saved once the email code is verified. */
+  private newsOptIn = false;
   private token: Token = { cancelled: false };
   private isOpen = false;
   private pushedHistory = false;
@@ -76,6 +104,10 @@ export class FroggyApp {
   private syncHideTimer: ReturnType<typeof setTimeout> | undefined;
   private leanFrame = 0;
   private wiping = false;
+  private onDone: OpenOptions['onDone'] | null = null;
+  private doneLabel: string | null = null;
+  private doneCard: HTMLElement | null = null;
+  private leaving = false;
 
   constructor(private readonly backend: Backend) {}
 
@@ -99,6 +131,8 @@ export class FroggyApp {
     this.isOpen = true;
     this.returnFocus = opts.returnFocus ?? (document.activeElement as HTMLElement | null);
     if (opts.city) this.landingCity = opts.city;
+    this.onDone = opts.onDone ?? null;
+    this.doneLabel = opts.doneLabel ?? null;
 
     if (location.hash === '#save-my-seat') history.replaceState(history.state, '', location.pathname + location.search);
     history.pushState({ froggy: true }, '');
@@ -174,6 +208,11 @@ export class FroggyApp {
     );
     addEventListener('popstate', () => {
       if (this.isOpen) this.close(true);
+    });
+    // Back from /events/ can restore this page from the bfcache with the dialog still open
+    addEventListener('pageshow', (e) => {
+      this.leaving = false;
+      if (e.persisted && this.isOpen) this.close(true);
     });
     addEventListener('online', () => this.queue?.wake());
     document.addEventListener('visibilitychange', () => {
@@ -881,6 +920,7 @@ export class FroggyApp {
       validate: (v) => (isValidEmail(v) ? null : LINES.emailInvalid),
       onSubmit: async (v, handle) => {
         const email = v.trim();
+        this.newsOptIn = news.checked;
         handle.setBusy(true);
         try {
           if (mode === 'link') {
@@ -914,7 +954,17 @@ export class FroggyApp {
         }
       },
     });
+    const news = h('input', { attrs: { type: 'checkbox', name: 'news' } });
+    news.checked = this.newsOptIn;
+    field.el.append(h('label', { class: 'fg-check' }, news, h('span', { text: LINES.newsOptIn })));
     this.controls(field.el, 'input');
+  }
+
+  /** The news opt-in needs a real account, so it's sent only after the code is verified. */
+  private saveNewsOptIn(): void {
+    if (!this.newsOptIn) return;
+    this.newsOptIn = false;
+    this.queue?.enqueue({ kind: 'profile', patch: { marketingOptIn: true } });
   }
 
   private async renderOtp(t: Token): Promise<void> {
@@ -936,11 +986,13 @@ export class FroggyApp {
           if (mode === 'link') {
             this.state!.user = { isAnonymous: false, email };
             this.state!.pendingEmail = null;
+            this.saveNewsOptIn();
             void this.frog!.play('party');
             confetti(innerWidth / 2, innerHeight / 3, 40, this.shell!.dialog);
             void this.go(this.next('otp'), { reaction: pick(LINES.otpReaction), action: 'party' });
           } else {
             await this.switchAccount(this.step === 'otp');
+            this.saveNewsOptIn();
           }
         } catch (err) {
           otp.setBusy(false);
@@ -1072,19 +1124,21 @@ export class FroggyApp {
     if (!(await this.say(fill(LINES.done, this.vars()), t))) return;
 
     const a = this.result?.archetype;
+    this.doneCard = null;
     if (a) {
-      shell.thread.block(
-        h(
-          'div',
-          { class: 'fg-card' },
-          h('span', { class: 'fg-card-emo', text: a.emoji, attrs: { 'aria-hidden': 'true' } }),
-          h('p', { class: 'fg-kick', text: LINES.doneVibe }),
-          h('p', { class: 'fg-card-name', text: a.name }),
-          h('p', { class: 'fg-card-blurb', text: a.blurb }),
-        ),
+      this.doneCard = h(
+        'div',
+        { class: 'fg-card' },
+        h('span', { class: 'fg-card-emo', text: a.emoji, attrs: { 'aria-hidden': 'true' } }),
+        h('p', { class: 'fg-kick', text: LINES.doneVibe }),
+        h('p', { class: 'fg-card-name', text: a.name }),
+        h('p', { class: 'fg-card-blurb', text: a.blurb }),
       );
+      shell.thread.block(this.doneCard);
       shell.thread.announce(`${LINES.doneVibe}: ${a.name}. ${a.blurb}`);
     }
+    writeHandoff(s.profile.displayName, this.result, s.profile);
+    if (!this.onDone) prefetchEvents();
     const p = s.profile;
     const city = s.questionnaire.cities.find((c) => c.slug === p.citySlug);
     const whatsapp = p.whatsapp ?? '';
@@ -1094,11 +1148,42 @@ export class FroggyApp {
     if (!(await this.say(nextLine, t, { small: true }))) return;
     this.controls(
       actions([
-        { label: LINES.doneBack, onClick: () => this.close() },
+        this.onDone
+          ? { label: this.doneLabel ?? LINES.doneTables, onClick: () => this.finish() }
+          : { label: LINES.doneTables, onClick: () => void this.handoff() },
         { label: `${LINES.doneEdit} ✏️`, kind: 'ghost', onClick: () => void this.go('review') },
       ]),
       'first',
     );
+  }
+
+  /** On a page that stays put: close, and hand back once the dialog's history entry is gone. */
+  private finish(): void {
+    const cb = this.onDone;
+    const s = this.state;
+    if (!cb || !s) return this.close();
+    const done: FroggyDone = { name: s.profile.displayName, result: this.result, profile: s.profile };
+    if (this.pushedHistory && history.state?.froggy) {
+      addEventListener('popstate', () => cb(done), { once: true });
+      this.close();
+    } else {
+      this.close();
+      cb(done);
+    }
+  }
+
+  /**
+   * Landing → /events/. `replace` swaps out the dialog's own history entry (so Back doesn't land
+   * on a dead "froggy open" step), and the vibe card morphs into the events page's hero where the
+   * browser supports cross-document view transitions.
+   */
+  private async handoff(): Promise<void> {
+    if (this.leaving) return;
+    this.leaving = true;
+    this.shell?.controls.setAttribute('aria-busy', 'true');
+    if (this.doneCard) this.doneCard.style.setProperty('view-transition-name', 'ws-vibe');
+    await this.queue?.flush(4000);
+    location.replace(`${EVENTS_PATH}?via=froggy`);
   }
 
   private async renderReview(t: Token): Promise<void> {

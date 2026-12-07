@@ -80,8 +80,9 @@ select set_config('request.jwt.claims',
                     'app_metadata', json_build_object('role', 'admin'))::text, true);
 set local role authenticated;
 
-select pg_temp.ok((select count(*) from public.profiles) >= 2, 'admins can read every profile');
-select pg_temp.ok((select count(*) from public.responses) >= 2, 'admins can read every response');
-select pg_temp.throws($$ update public.profiles set display_name = 'x' $$, '42501', 'admins still cannot write directly');
+-- The old JWT-claim admin path is closed: staff work through hq (audited), never PostgREST.
+select pg_temp.is((select count(*)::int from public.profiles), 0, 'an app_metadata admin claim no longer reads other profiles');
+select pg_temp.is((select count(*)::int from public.responses), 0, '… nor other responses');
+select pg_temp.throws($$ update public.profiles set display_name = 'x' $$, '42501', 'and still cannot write directly');
 
 reset role;

@@ -140,19 +140,28 @@ select pg_temp.is(
   jsonb_array_length(api.upsert_profile(pg_temp.u(), '{"languages":["hindi","english","hindi"]}') -> 'languages'),
   2, 'languages are de-duplicated');
 
--- ---------------------------------------------------------------- admin paging
-select pg_temp.is(jsonb_array_length(api.admin_list_responses('vibe', 1) -> 'items'), 1, 'admin list honours the limit');
-select pg_temp.ok(api.admin_list_responses('vibe', 1) ->> 'nextCursor' is not null, 'admin list returns a cursor when more rows exist');
+-- ---------------------------------------------------------------- admin paging (staff only)
+insert into _ctx values ('staff', pg_temp.new_user('team@example.com', false));
+insert into private.staff (user_id, role) values ((select v from _ctx where k = 'staff'), 'viewer');
+create function pg_temp.st() returns uuid language sql as $$ select v from _ctx where k = 'staff' $$;
+
+select pg_temp.is(jsonb_array_length(api.admin_list_responses(pg_temp.st(), 'vibe', 1) -> 'items'), 1, 'admin list honours the limit');
+select pg_temp.ok(api.admin_list_responses(pg_temp.st(), 'vibe', 1) ->> 'nextCursor' is not null, 'admin list returns a cursor when more rows exist');
 select pg_temp.ok(
-  (api.admin_list_responses('vibe', 1, api.admin_list_responses('vibe', 1) ->> 'nextCursor') -> 'items' -> 0 ->> 'responseId')
-    is distinct from (api.admin_list_responses('vibe', 1) -> 'items' -> 0 ->> 'responseId'),
+  (api.admin_list_responses(pg_temp.st(), 'vibe', 1, api.admin_list_responses(pg_temp.st(), 'vibe', 1) ->> 'nextCursor') -> 'items' -> 0 ->> 'responseId')
+    is distinct from (api.admin_list_responses(pg_temp.st(), 'vibe', 1) -> 'items' -> 0 ->> 'responseId'),
   'the cursor moves to the next page');
 select pg_temp.ok(
   (select bool_and(i ->> 'status' = 'submitted')
-     from jsonb_array_elements(api.admin_list_responses('vibe', 50, null, null, 'submitted') -> 'items') as i),
+     from jsonb_array_elements(api.admin_list_responses(pg_temp.st(), 'vibe', 50, null, null, 'submitted') -> 'items') as i),
   'admin list filters by status');
-select pg_temp.throws($$ select api.admin_list_responses('vibe', 500) $$, 'WS422', 'admin list caps the page size');
-select pg_temp.throws($$ select api.admin_list_responses('vibe', 10, 'garbage') $$, 'WS422', 'admin list rejects bad cursors');
+select pg_temp.ok(
+  (select bool_and(i ->> 'email' is null or i ->> 'email' like '_•••@%')
+     from jsonb_array_elements(api.admin_list_responses(pg_temp.st(), 'vibe', 50) -> 'items') as i),
+  'a viewer sees masked emails');
+select pg_temp.throws($$ select api.admin_list_responses(pg_temp.st(), 'vibe', 500) $$, 'WS422', 'admin list caps the page size');
+select pg_temp.throws($$ select api.admin_list_responses(pg_temp.st(), 'vibe', 10, 'garbage') $$, 'WS422', 'admin list rejects bad cursors');
+select pg_temp.throws($$ select api.admin_list_responses(pg_temp.u(), 'vibe', 10) $$, 'WS403', 'non-staff are refused');
 
 -- ---------------------------------------------------------------- cleanup job
 update auth.users set created_at = now() - interval '40 days' where id = (select v from _ctx where k = 'other');

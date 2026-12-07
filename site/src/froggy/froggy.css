@@ -507,6 +507,12 @@ html.fg-lock { overflow: hidden; }
   font-weight: 800; font-size: .92rem;
 }
 .fg-help { margin: 0; justify-self: start; padding: 5px 11px; border-radius: 999px; background: rgba(255, 255, 255, .85); font-weight: 600; font-size: .85rem; }
+.fg-check {
+  justify-self: start; display: inline-flex; align-items: center; gap: 9px;
+  padding: 6px 12px 6px 9px; border-radius: 999px; background: rgba(255, 255, 255, .85);
+  font-weight: 600; font-size: .85rem; cursor: pointer;
+}
+.fg-check input { width: 18px; height: 18px; margin: 0; accent-color: #0B0B0C; cursor: pointer; }
 .fg-field.is-busy .fg-go, .fg-otp.is-busy .fg-otp-boxes { animation: fg-pulse 1s ease-in-out infinite; }
 
 /* OTP */

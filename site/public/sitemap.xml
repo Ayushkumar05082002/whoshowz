@@ -3,4 +3,20 @@
   <url>
     <loc>https://www.whoshowz.in/</loc>
   </url>
+  <url>
+    <loc>https://www.whoshowz.in/events/</loc>
+    <changefreq>daily</changefreq>
+  </url>
+  <url>
+    <loc>https://www.whoshowz.in/legal/terms/</loc>
+  </url>
+  <url>
+    <loc>https://www.whoshowz.in/legal/privacy/</loc>
+  </url>
+  <url>
+    <loc>https://www.whoshowz.in/legal/refunds/</loc>
+  </url>
+  <url>
+    <loc>https://www.whoshowz.in/legal/contact/</loc>
+  </url>
 </urlset>

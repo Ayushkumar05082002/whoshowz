@@ -2,7 +2,8 @@
 import { burstFrom, confetti } from '../shared/confetti.ts';
 import { $, $$, clamp, finePointer, must, reducedMotion, wait } from '../shared/dom.ts';
 import { toast } from '../shared/toast.ts';
-import { initFroggyLauncher } from './froggy-launcher.ts';
+import { initFroggyLauncher } from '../shared/froggy-launcher.ts';
+import { loadSiteContent } from '../shared/content.ts';
 
 const reduce = reducedMotion();
 const fine = finePointer();
@@ -399,3 +400,6 @@ must('#logo').addEventListener('click', (e) => {
   }
 });
 $('#bigmark')?.addEventListener('click', (e) => confetti(e.clientX, e.clientY, 40));
+
+/* ---------------- banners + FAQ from hq (once idle; the static HTML stays if this fails) ---------------- */
+loadSiteContent('landing');

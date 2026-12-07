@@ -31,11 +31,18 @@ jobs:
       - name: Database tests (migrations + RLS + API functions on PGlite)
         run: npm run test:db
       - run: npm run build
-      - name: Mock backend is not in the production bundle
+      - name: Mock backends are not in the production bundle
         run: |
-          if grep -l "taken@example.com" dist/assets/*.js; then
-            echo "::error::the mock backend leaked into the production build"; exit 1
+          if grep -l -e "taken@example.com" -e "whoshowz-events-mock" -e "whoshowz-admin-mock" dist/assets/*.js; then
+            echo "::error::a mock backend (froggy, events or hq) leaked into the production build"; exit 1
           fi
+      - name: Public pages ship without hq's libraries (preact, zod)
+        run: |
+          for f in $(ls dist/assets/*.js | grep -v -e "/admin-" -e "/http-backend-"); do
+            if grep -q -e "ZodError" -e "preact" "$f"; then
+              echo "::error::$f pulls in preact or zod (only /admin/ may)"; exit 1
+            fi
+          done
 
   edge-function:
     name: edge function (deno)

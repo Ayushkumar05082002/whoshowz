@@ -93,6 +93,16 @@
         "admin_email": "contact@whoshowz.in",
         "sender_name": "Froggy from whoShowz"
       }
+    },
+
+    // hq (/admin/) requires an authenticator app (TOTP, free) on top of the email code: the admin API
+    // refuses any session below aal2. Phone/SMS factors stay off. Customers never see MFA.
+    "mfa": {
+      "max_enrolled_factors": 10,
+      "totp": {
+        "enroll_enabled": true,
+        "verify_enabled": true
+      }
     }
   },
 

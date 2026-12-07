@@ -1,0 +1,39 @@
+/* whoShowz — email preferences (/unsubscribe/): the link in every email's footer */
+@import "../legal/legal.css";
+
+.up h1 { margin-bottom: 6px; }
+.up-for { margin-top: 6px; font-weight: 600; color: #4a4a52; }
+.up-for b { color: var(--ink); }
+.up-note { margin-top: 14px; font-weight: 500; }
+.up-list { display: grid; gap: 12px; margin-top: 20px; }
+.up-row {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 16px;
+  padding: 14px 16px; border: 2px solid var(--ink); border-radius: 16px; cursor: pointer;
+}
+.up-row:has(input:focus-visible) { outline: 3px solid var(--sky-deep); outline-offset: 2px; }
+.up-row-title { font-weight: 900; letter-spacing: -.01em; }
+.up-row-sub { grid-column: 1; font-size: .92rem; font-weight: 500; color: #4a4a52; }
+.up-row input {
+  grid-column: 2; grid-row: 1 / span 2; appearance: none; margin: 0;
+  width: 52px; height: 30px; border-radius: 999px; border: 2px solid var(--ink); background: #e6e7ea;
+  position: relative; cursor: pointer; transition: background .2s var(--ease);
+}
+.up-row input::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--white); border: 2px solid var(--ink); transition: transform .2s var(--ease);
+}
+.up-row input:checked { background: var(--neon); }
+.up-row input:checked::after { transform: translateX(22px); }
+.up-row input:focus-visible { outline: none; }
+.up-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 22px; }
+.up-save {
+  padding: 12px 22px; border-radius: 999px; background: var(--neon); color: var(--ink);
+  border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); font-weight: 900;
+}
+.up-save:active { transform: translate(3px, 3px); box-shadow: none; }
+.up-save:disabled { opacity: .6; cursor: progress; }
+.up-off { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.up-status { font-weight: 800; }
+.up-status.is-error { color: #B0003A; }
+.up-always { margin-top: 20px; padding: 12px 14px; border-radius: 12px; background: #F2F3F5; font-size: .92rem; font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .up-row input, .up-row input::after { transition: none; } }
