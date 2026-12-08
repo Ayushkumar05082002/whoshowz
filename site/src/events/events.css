@@ -14,9 +14,53 @@
   --chips-h: 64px;
   --soft: #4a4a52;
   --tint: #eef6fe;
-  background: var(--sky);
+  /* this page's own sky: a softer, hazier blue than the shared electric --sky (landing + Froggy keep theirs) */
+  --ev-sky-top: #74BDF2;
+  --ev-sky: #93CDF6;
+  --ev-sky-low: #BFE2FA;
+  --ev-sky-fill: linear-gradient(180deg, var(--ev-sky-top), var(--ev-sky) 55%, var(--ev-sky-low));
+  /* clouds: each one a few soft round puffs on a flat base. Puffs are sized and offset in vmax from
+     the cloud's anchor, so a cloud keeps its shape on a phone as well as a laptop. */
+  --ev-clouds:
+    /* sun haze, top right, and two high wisps */
+    radial-gradient(60vmax 45vmin at 92% -6%, rgb(255 255 255 / .34), transparent 70%),
+    radial-gradient(20vmax 1.4vmax at 32% 8%, rgb(255 255 255 / .26), transparent),
+    radial-gradient(12vmax 1vmax at 40% 10.5%, rgb(255 255 255 / .2), transparent),
+    /* the big one, top right */
+    radial-gradient(11vmax 9vmax at calc(76% - 1vmax) calc(17% - 2vmax), rgb(255 255 255 / .5), rgb(255 255 255 / .22) 45%, transparent),
+    radial-gradient(9vmax 7vmax at calc(76% - 8vmax) calc(17% + .5vmax), rgb(255 255 255 / .44), rgb(255 255 255 / .18) 45%, transparent),
+    radial-gradient(8vmax 6.5vmax at calc(76% + 7vmax) calc(17% - .5vmax), rgb(255 255 255 / .44), rgb(255 255 255 / .18) 45%, transparent),
+    radial-gradient(6vmax 5vmax at calc(76% + 13vmax) calc(17% + 1.5vmax), rgb(255 255 255 / .36), rgb(255 255 255 / .14) 45%, transparent),
+    radial-gradient(5.5vmax 4.5vmax at calc(76% - 14vmax) calc(17% + 2vmax), rgb(255 255 255 / .34), rgb(255 255 255 / .13) 45%, transparent),
+    radial-gradient(22vmax 4vmax at 76% calc(17% + 3vmax), rgb(255 255 255 / .4), rgb(255 255 255 / .15) 50%, transparent),
+    /* a smaller one, middle left */
+    radial-gradient(8.5vmax 6.5vmax at calc(12% + 4vmax) calc(46% - 1.5vmax), rgb(255 255 255 / .42), rgb(255 255 255 / .17) 45%, transparent),
+    radial-gradient(7vmax 5.5vmax at calc(12% - 3vmax) 46%, rgb(255 255 255 / .38), rgb(255 255 255 / .15) 45%, transparent),
+    radial-gradient(5vmax 4vmax at calc(12% + 10vmax) calc(46% + 1vmax), rgb(255 255 255 / .3), rgb(255 255 255 / .12) 45%, transparent),
+    radial-gradient(16vmax 3vmax at calc(12% + 2vmax) calc(46% + 2vmax), rgb(255 255 255 / .34), rgb(255 255 255 / .12) 50%, transparent),
+    /* a little one, lower right */
+    radial-gradient(6vmax 4.5vmax at calc(88% - 3vmax) 68%, rgb(255 255 255 / .32), rgb(255 255 255 / .12) 45%, transparent),
+    radial-gradient(5vmax 4vmax at calc(88% + 3vmax) calc(68% - .8vmax), rgb(255 255 255 / .28), rgb(255 255 255 / .1) 45%, transparent),
+    radial-gradient(12vmax 2.5vmax at 88% calc(68% + 1.5vmax), rgb(255 255 255 / .28), rgb(255 255 255 / .1) 50%, transparent),
+    /* a hazy bank along the bottom */
+    radial-gradient(12vmax 8vmax at 30% 93%, rgb(255 255 255 / .3), transparent),
+    radial-gradient(14vmax 9vmax at 64% 96%, rgb(255 255 255 / .28), transparent),
+    radial-gradient(48vmax 18vmin at 18% 102%, rgb(255 255 255 / .56), rgb(255 255 255 / .19) 55%, transparent),
+    radial-gradient(44vmax 16vmin at 76% 106%, rgb(255 255 255 / .5), rgb(255 255 255 / .17) 55%, transparent);
+  /* fine grain: grey fractal noise, laid on with soft-light so it textures the blue without shifting it */
+  --ev-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background: var(--ev-sky);
   color: var(--ink);
 }
+/* one sky behind the whole page, fixed: the clouds hang still while the tables scroll over them.
+   z-index -1 keeps sky and grain under every section, card and text (none of them get the grain). */
+.ev-page::before, .ev-page::after {
+  content: ""; position: fixed; inset: 0 0 auto; z-index: -1;
+  height: 100vh; height: 100lvh;
+  pointer-events: none;
+}
+.ev-page::before { background: var(--ev-clouds), var(--ev-sky-fill); }
+.ev-page::after, .confirm.sky::after { background: var(--ev-grain) 0 0 / 180px 180px; mix-blend-mode: soft-light; opacity: .5; }
 .ev-page :focus-visible { outline-color: var(--ink); }
 .ev-foot :focus-visible, .ev-vibe :focus-visible { outline-color: var(--neon); }
 
@@ -33,7 +77,7 @@
 }
 
 /* ---------- nav ---------- */
-.ev-nav { position: relative; z-index: 6; background: var(--sky-top); }
+.ev-nav { position: relative; z-index: 6; }
 .ev-nav-inner { display: flex; align-items: center; gap: 18px; min-height: 68px; }
 .logo { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 1.35rem; letter-spacing: -.045em; }
 .logo-img { display: block; height: 42px; width: auto; }
@@ -50,6 +94,7 @@
 
 /* ---------- hero ---------- */
 .ev-hero { position: relative; overflow: clip; padding: 10px 0 30px; }
+.ev-hero.sky { background: none; } /* the page's sky shows through: no seam under the nav or the hero */
 .ev-hero-inner { position: relative; z-index: 1; display: grid; gap: 20px; }
 .ev-hero-copy { display: grid; gap: 14px; justify-items: start; }
 .ev-kick {
@@ -221,8 +266,8 @@
 .day-skel { width: 160px; opacity: .25; }
 
 /* ---------- seats strip ---------- */
-/* between the nav and the hero, in the nav's sky (the hero's gradient starts there too) */
-.ev-seats { padding: 2px 0 14px; background: var(--sky-top); }
+/* between the nav and the hero, on the page's sky */
+.ev-seats { padding: 2px 0 14px; }
 .seats-title {
   display: inline-block; margin-bottom: 12px; padding: 5px 12px; border-radius: 8px;
   background: var(--ink); color: var(--neon);
@@ -259,8 +304,9 @@
 .ev-chips {
   position: sticky; top: 0; z-index: 20;
   min-height: var(--chips-h); padding: 10px 0 6px;
-  background: color-mix(in srgb, var(--sky) 90%, transparent);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  /* frosted glass over the page's sky, so it reads as sky wherever it sticks (a flat fill shows as a stripe) */
+  background: color-mix(in srgb, var(--ev-sky) 20%, transparent);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
 }
 .chip-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 4px 6px 2px; }
 .chip-row::-webkit-scrollbar { display: none; }
@@ -508,6 +554,8 @@
   overflow: auto; color: var(--ink);
 }
 .confirm:not([open]) { display: none; }
+.confirm.sky { background: var(--ev-clouds), var(--ev-sky-fill); }
+.confirm.sky::after { content: ""; position: fixed; inset: 0; pointer-events: none; } /* grain: over the clouds, under .cf-inner */
 .confirm .clouds { position: fixed; }
 .cf-inner {
   position: relative; z-index: 1;
