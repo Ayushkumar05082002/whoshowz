@@ -3,7 +3,7 @@
  * what changed, with the updated_at they started from (someone else's save in between → "stale").
  */
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { archetypes } from '@content/questionnaire.vibe.v1.json';
+import { archetypes } from '@content/questionnaire.vibe.v2.json';
 import { EventCreateBody, EventPatchBody, type AdminEventDetailDTO, type EventFieldsInput } from '@shared/admin-contract.ts';
 import { AGE_BRACKETS, EVENT_TAGS, LANGUAGES, MAX_LANGUAGES } from '@shared/rules.ts';
 import { AGE_LABEL, day, dayTime, fieldErrors, inr, istDate, time } from '../../format.ts';

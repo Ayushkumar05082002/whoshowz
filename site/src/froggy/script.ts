@@ -55,6 +55,34 @@ export const LINES = {
   multiHint: 'pick up to {max}',
   multiGo: 'these ones',
   scaleGo: "that's me",
+  textGo: "that's it",
+  textRequired: 'type something first 👆',
+  textRequiredOptional: 'type something — or tap *skip this one* 👇',
+
+  skipLabel: 'skip this one',
+  skipped: 'skipped',
+  skipReactions: ['no worries, skipped 👍', 'totally fine — next one! ⏭️', 'skipped, zero questions asked 🤐'],
+
+  search: {
+    placeholder: 'start typing…',
+    hint: 'up to {max}',
+    featured: 'popular picks',
+    results: 'matches',
+    picks: 'your picks',
+    add: '+ add “{title}”',
+    none: "can't find that one 🤔 try another spelling",
+    full: '{max} picked — tap × on one to swap it',
+    own: 'your pick',
+    remove: 'remove {title}',
+    added: '{title} added',
+    removed: '{title} removed',
+  },
+
+  refresh: ['welcome back, {name}! 🐸', 'look who hopped back in — hi {name}! 👋'],
+  refreshWhat: "i've got *new questions* since you last dropped by — {count} quick ones about the stuff you actually love 🎬🎧",
+  refreshKeep: "your vibe from last time still counts till you're done — nothing's lost 💛",
+  refreshGo: "let's do it",
+  refreshLater: 'maybe later',
 
   askCity: 'where should we set your table, {name}?',
   cityOtherPrompt: 'which city? 🗺️',
@@ -123,6 +151,8 @@ export const LINES = {
   doneNextWait: "you're on the list! the moment we open in **{city}**, you'll hear on whatsapp at **{whatsapp}** 📲 meanwhile, delhi ncr tables are open to you 👀",
   doneTables: 'show me my tables →',
   doneEdit: 'tweak my answers',
+  doneLegacy: 'no stress, {name} — your vibe from last time still counts. the new questions will be right here 💛',
+  doneNew: 'answer the new questions',
 
   review: 'here’s everything you told me ✏️ tap anything to change it',
   reviewLocked: "your table's already being set, so answers are locked 🔒 DM us on instagram if something's changed",

@@ -118,6 +118,20 @@ Deno.test('PUT answer: validated body is mapped onto save_answer', async () => {
   });
 });
 
+Deno.test('PUT answer: text, own titles and skips reach save_answer', async () => {
+  const { req, calls } = setup();
+  const put = (key: string, body: unknown) =>
+    req(`/v1/responses/${RID}/answers/${key}`, { method: 'PUT', user: 'u1', body: JSON.stringify(body) });
+  assertEquals((await put('job_title', { text: 'Product designer', next: 'drinks_smoking' })).status, 200);
+  assertEquals((await put('favourite_titles', { options: ['rrr'], custom: ['Delhi 6'] })).status, 200);
+  assertEquals((await put('drinks_smoking', { skip: true })).status, 200);
+  assertEquals(calls.map((c) => c.args), [
+    { p_user: 'u1', p_response_id: RID, p_question_key: 'job_title', p_option_keys: null, p_scale_value: null, p_next_key: 'drinks_smoking', p_text: 'Product designer' },
+    { p_user: 'u1', p_response_id: RID, p_question_key: 'favourite_titles', p_option_keys: ['rrr'], p_scale_value: null, p_next_key: null, p_custom: ['Delhi 6'] },
+    { p_user: 'u1', p_response_id: RID, p_question_key: 'drinks_smoking', p_option_keys: null, p_scale_value: null, p_next_key: null, p_skip: true },
+  ]);
+});
+
 Deno.test('PUT answer: zod rejects bad bodies before the database is touched', async () => {
   const { req, calls } = setup();
   const cases: Array<[string, string]> = [
@@ -126,6 +140,12 @@ Deno.test('PUT answer: zod rejects bad bodies before the database is touched', a
     [JSON.stringify({ options: ['Bad Key!'] }), 'invalid option key'],
     [JSON.stringify({ scale: 1.5 }), 'non-integer scale'],
     [JSON.stringify({ options: ['ok'], extra: true }), 'unknown field'],
+    [JSON.stringify({ text: 'hi', options: ['a'] }), 'both text and options'],
+    [JSON.stringify({ skip: true, text: 'hi' }), 'skip and an answer'],
+    [JSON.stringify({ skip: false }), 'skip must be true'],
+    [JSON.stringify({ custom: ['Delhi 6'] }), 'custom without options'],
+    [JSON.stringify({ text: 'x'.repeat(201) }), 'text too long'],
+    [JSON.stringify({ options: [], custom: Array(13).fill('x') }), 'too many own entries'],
   ];
   for (const [body, why] of cases) {
     const res = await req(`/v1/responses/${RID}/answers/humour`, { method: 'PUT', user: 'u1', body });

@@ -2,7 +2,7 @@
  * whoshowz-admin-mock: seeded, in-memory data for hq's mock backend (`vite dev` without Supabase,
  * and E2E). Never in production builds (CI greps for the marker above). Dates are relative to now.
  */
-import { archetypes } from '@content/questionnaire.vibe.v1.json';
+import { archetypes } from '@content/questionnaire.vibe.v2.json';
 import type {
   AudienceInput, AuditDTO, BannerDTO, CampaignDTO, Channel, CityRowDTO, Consent, FaqDTO, FormatRowDTO, NoteDTO, NotificationStatus, PodDTO,
   SkipReason, TemplateDTO, VenueDTO,

@@ -20,14 +20,16 @@ export interface Viewer {
 
 export function viewerFromMe(me: MeDTO): Viewer {
   const r = me.response;
+  // took an older version of the quiz: that result counts (booking, matching) until this one's submitted
+  const prev = r?.status === 'submitted' ? null : (me.previous ?? null);
   return {
     userId: me.user.id,
     isAnonymous: me.user.isAnonymous,
     email: me.user.email,
     profile: me.profile,
-    quiz: !r ? 'none' : r.status === 'submitted' ? 'submitted' : 'in_progress',
+    quiz: r?.status === 'submitted' || prev ? 'submitted' : r ? 'in_progress' : 'none',
     progress: r ? r.progress : null,
-    result: r?.status === 'submitted' ? r.result : null,
+    result: r?.status === 'submitted' ? r.result : (prev?.result ?? null),
   };
 }
 

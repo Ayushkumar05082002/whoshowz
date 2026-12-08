@@ -133,11 +133,31 @@ One-time, about 20 minutes. Use a **hosted dev project** first; repeat for produ
 
 ## Changing the questions
 
-Edit a **new version** of the content (`questionnaire.vibe.v2.json`, `"version": 2`), then
-`npm run content:migration -- supabase/content/questionnaire.vibe.v2.json <timestamp>` and `npm run db:push`.
-Publishing v2 archives v1; people who already answered v1 keep their answers and results. Copy that isn't
-questionnaire content (Froggy's greetings, errors, basics) lives in `site/src/froggy/script.ts`.
-`npm test` checks that the content and its migration match and that every Froggy action id exists.
+The live questionnaire is **v2** (`supabase/content/questionnaire.vibe.v2.json`: 13 India-focused questions).
+To change it, copy it to a **new version** (`questionnaire.vibe.v3.json`, `"version": 3`), edit, then
+`npm run content:migration -- supabase/content/questionnaire.vibe.v3.json <timestamp> --skip-cities` and
+`npm run db:push`. `--skip-cities` keeps the migration from re-seeding cities, which hq edits in production.
+
+Publishing a version archives the one before. Nobody's answers are rewritten: a response stays pinned to the
+version it answered. Until someone submits the new version, their older result still counts for booking,
+event picks, table drafts and hq. `/v1/me` returns it as `previous`, and Froggy offers the new questions
+("maybe later" is fine).
+
+Question kinds are `single`, `multi`, `this_or_that`, `scale`, `search` and `text`.
+
+- `search` is a long list you type to filter. Set `allowCustom` to let people add titles that aren't listed
+  (an entry that matches a listed name or `meta.aka` alias becomes that option). Use `featured` for the
+  options shown before anything is typed, `maxSelect` for the cap, and `maxLength` for typed entries.
+- `text` is a short free answer.
+- `"required": false` makes a question skippable (label it with `skipLabel`). A skipped question never blocks
+  submitting.
+
+On `multi` and `search`, an option with `"exclusive": true` stands alone ("prefer not to say"), and options
+that share a `group` replace each other. An option's tags may be a list, like a title's `genres`.
+
+Copy that isn't questionnaire content (Froggy's greetings, errors, basics) lives in
+`site/src/froggy/script.ts`. `npm test` checks that each content JSON and its migration match, and that every
+Froggy action id exists. It also checks that the tags events match on stay in the events vocabulary.
 
 ## Privacy
 

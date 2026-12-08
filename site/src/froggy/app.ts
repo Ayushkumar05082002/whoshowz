@@ -3,7 +3,8 @@
  * step at a time into the shell. Pure flow logic lives in machine.ts, copy in script.ts.
  */
 import type {
-  CityDTO, MeDTO, ProfileDTO, ProfilePatch, QuestionDTO, QuestionnaireDTO, ResultDTO,
+  CityDTO, MeDTO, OptionDTO, PreviousResponseDTO, ProfileDTO, ProfilePatch, QuestionDTO, QuestionnaireDTO, ResultDTO,
+  SaveAnswerResultDTO,
 } from '@shared/contract.ts';
 import {
   AGE_BRACKETS, CITY_OTHER_MAX, EMAIL_MAX, GENDERS, LANGUAGES, MAX_LANGUAGES, NAME_MAX, RULES_VERSION,
@@ -14,6 +15,10 @@ import { confetti } from '../shared/confetti.ts';
 import { h, plain, reducedMotion, rich } from '../shared/dom.ts';
 import { writeHandoff } from '../shared/handoff.ts';
 import { toast } from '../shared/toast.ts';
+import {
+  answerText, bodyOf, cleanText, fromBody, fromDTO, isOptional, matchOption, normaliseSearch, optionMetaLine, sameAnswer,
+  searchOptions, titleKey, type LocalAnswer,
+} from './answers.ts';
 import { ApiError, isApiError, missingFrom, type Backend } from './backend.ts';
 import { ConfigError } from './config.ts';
 import {
@@ -26,8 +31,8 @@ import {
 } from './script.ts';
 import { SyncQueue, type Job, type SyncStatus } from './sync.ts';
 import {
-  actions, multiChoice, otpField, rulesList, scaleInput, singleChoice, textField, thisOrThat,
-  type ChoiceItem,
+  actions, multiChoice, otpField, rulesList, scaleInput, searchPicker, singleChoice, skipRow, textField, thisOrThat,
+  type ChoiceItem, type SearchItem, type SkipOption,
 } from './ui/controls.ts';
 import { SKY_SOURCES, buildShell, type Shell } from './ui/shell.ts';
 import { offsetIn, type Token } from './ui/thread.ts';
@@ -86,6 +91,8 @@ export class FroggyApp {
   private state: FlowState | null = null;
   private responseId: string | null = null;
   private result: ResultDTO | null = null;
+  /** Took an older version of the quiz and hasn't submitted this one: that result still counts. */
+  private previous: PreviousResponseDTO | null = null;
   private locked = false;
   private queue: SyncQueue | null = null;
   private step: StepId = 'welcome';
@@ -248,7 +255,7 @@ export class FroggyApp {
 
   private adopt(q: QuestionnaireDTO, me: MeDTO | null): void {
     const answers: FlowState['answers'] = {};
-    for (const [k, a] of Object.entries(me?.response?.answers ?? {})) answers[k] = { options: a.options, scale: a.scale };
+    for (const [k, a] of Object.entries(me?.response?.answers ?? {})) answers[k] = fromDTO(a);
     this.state = {
       questionnaire: q,
       profile: { ...emptyProfile(), ...(me?.profile ?? {}) },
@@ -259,7 +266,18 @@ export class FroggyApp {
     };
     this.responseId = me?.response?.id ?? null;
     this.result = me?.response?.result ?? null;
+    this.previous = me?.previous ?? null;
     this.locked = Boolean(me?.response?.lockedAt);
+  }
+
+  /** The result that counts right now: this version's once submitted, else an older one's. */
+  private currentResult(): ResultDTO | null {
+    return this.state?.submitted ? this.result : (this.previous?.result ?? this.result);
+  }
+
+  /** Has an older quiz that counts, and hasn't finished this one. */
+  private get legacy(): boolean {
+    return this.previous != null && !this.state?.submitted;
   }
 
   private attachQueue(userId: string): void {
@@ -270,8 +288,14 @@ export class FroggyApp {
       onStatus: (s, n) => this.showSync(s, n),
       onRejected: (job, err) => this.onRejected(job, err),
       onSaved: (job, res) => {
-        if (job.kind === 'answer' && res && typeof res === 'object' && 'result' in res) {
-          this.result = (res as { result: ResultDTO | null }).result ?? this.result;
+        if (job.kind !== 'answer' || !res || typeof res !== 'object') return;
+        const saved = res as Partial<SaveAnswerResultDTO>;
+        if ('result' in saved) this.result = saved.result ?? this.result;
+        // own titles that match a listed one come back as picks: show what was stored, unless
+        // the person has changed that answer again since
+        const s = this.state;
+        if (saved.answer && s && job.responseId === this.responseId && sameAnswer(s.answers[job.key], fromBody(job.body))) {
+          s.answers[job.key] = fromDTO(saved.answer);
         }
       },
     });
@@ -297,7 +321,7 @@ export class FroggyApp {
   private applyLocally(job: Job): void {
     if (!this.state) return;
     if (job.kind === 'answer' && job.responseId === this.responseId) {
-      this.state.answers[job.key] = { options: job.body.options ?? [], scale: job.body.scale ?? null };
+      this.state.answers[job.key] = fromBody(job.body);
     } else if (job.kind === 'profile') {
       this.mergeProfile(job.patch);
     }
@@ -377,7 +401,7 @@ export class FroggyApp {
 
   private entry(): StepId {
     const s = this.state!;
-    if (!this.responseId) return 'welcome';
+    if (!this.responseId) return this.previous ? 'refresh' : 'welcome';
     if (s.submitted) return 'done';
     return entryStep(s);
   }
@@ -411,7 +435,7 @@ export class FroggyApp {
     if (!this.state) return false;
     if (this.mode === 'edit') return step !== 'review';
     if (step === 'signin' || step === 'signinOtp') return true;
-    if (['welcome', 'resume', 'submit', 'done', 'review', 'underage'].includes(step)) return false;
+    if (['welcome', 'resume', 'refresh', 'submit', 'done', 'review', 'underage'].includes(step)) return false;
     return prevOf(step, this.state) !== null;
   }
 
@@ -467,6 +491,7 @@ export class FroggyApp {
     switch (step) {
       case 'welcome': return this.renderWelcome(t);
       case 'resume': return this.renderResume(t);
+      case 'refresh': return this.renderRefresh(t);
       case 'name': return this.renderName(t);
       case 'city': return this.renderCity(t);
       case 'age': return this.renderAge(t);
@@ -552,18 +577,18 @@ export class FroggyApp {
     if (t.cancelled) return;
     const meta = h('p', { class: 'fg-meta', text: fill(LINES.welcomeMeta, { minutes: s.questionnaire.estimatedMinutes, count: s.questionnaire.questions.length }) });
     const row = actions([
-      { label: `${LINES.welcomeGo} 🚀`, onClick: () => void this.start(row) },
+      { label: `${LINES.welcomeGo} 🚀`, onClick: () => void this.start(row, `${LINES.welcomeGo} 🚀`) },
       { label: LINES.welcomeSignIn, kind: 'link', onClick: () => void this.go('signin') },
     ]);
     this.controls(h('div', { class: 'fg-welcome' }, meta, row), 'first');
   }
 
-  private async start(row: HTMLElement): Promise<void> {
+  private async start(row: HTMLElement, echo: string): Promise<void> {
     row.querySelectorAll('button').forEach((b) => (b.disabled = true));
     row.setAttribute('aria-busy', 'true');
     try {
       await this.ensureStarted();
-      void this.go(frontier(this.state!), { me: `${LINES.welcomeGo} 🚀` });
+      void this.go(frontier(this.state!), { me: echo });
     } catch (err) {
       row.querySelectorAll('button').forEach((b) => (b.disabled = false));
       row.removeAttribute('aria-busy');
@@ -581,6 +606,19 @@ export class FroggyApp {
     const row = actions([
       { label: `${LINES.resumeGo} →`, onClick: () => void this.go(target) },
       { label: LINES.resumeTop, kind: 'ghost', onClick: () => { this.walking = true; void this.go('name'); } },
+    ]);
+    this.controls(row, 'first');
+  }
+
+  /** Took an older version of the quiz: offer the new questions (the old result counts meanwhile). */
+  private async renderRefresh(t: Token): Promise<void> {
+    const s = this.state!;
+    if (!(await this.say(pick(LINES.refresh, this.vars()), t, { action: 'double_hop' }))) return;
+    if (!(await this.say(fill(LINES.refreshWhat, { count: s.questionnaire.questions.length }), t, { action: 'idea' }))) return;
+    if (!(await this.say(LINES.refreshKeep, t, { small: true }))) return;
+    const row = actions([
+      { label: `${LINES.refreshGo} 🚀`, onClick: () => void this.start(row, `${LINES.refreshGo} 🚀`) },
+      { label: LINES.refreshLater, kind: 'ghost', onClick: () => void this.go('done', { me: LINES.refreshLater }) },
     ]);
     this.controls(row, 'first');
   }
@@ -638,68 +676,151 @@ export class FroggyApp {
     const id = await this.ask(q.prompt, t, q.lead ? null : q.leadAction);
     if (!id) return;
     const current = this.state!.answers[key];
-    const items: ChoiceItem[] = q.options.map((o) => ({ key: o.key, label: o.label, emoji: o.emoji, selected: current?.options.includes(o.key) }));
+    const items: ChoiceItem[] = q.options.map((o) => ({
+      key: o.key, label: o.label, emoji: o.emoji, selected: current?.options.includes(o.key), exclusive: o.exclusive, group: o.group,
+    }));
+    const skip: SkipOption | undefined = isOptional(q)
+      ? { label: q.skipLabel ?? LINES.skipLabel, onSkip: () => this.answer(q, { options: [], scale: null, skipped: true }) }
+      : undefined;
+    const withSkip = (node: HTMLElement) => (skip ? h('div', { class: 'fg-optional' }, node, skipRow(skip)) : node);
 
     switch (q.kind) {
       case 'single':
-        this.controls(singleChoice({ items, labelledBy: id, layout: items.length > 4 ? 'grid' : 'list', onPick: (k) => this.answer(q, [k]) }));
+        this.controls(withSkip(singleChoice({ items, labelledBy: id, layout: items.length > 4 ? 'grid' : 'list', onPick: (k) => this.answer(q, { options: [k], scale: null }) })));
         break;
       case 'this_or_that':
-        this.controls(thisOrThat({ items, labelledBy: id, onPick: (k) => this.answer(q, [k]) }));
+        this.controls(withSkip(thisOrThat({ items, labelledBy: id, onPick: (k) => this.answer(q, { options: [k], scale: null }) })));
         break;
       case 'multi':
         this.controls(
           multiChoice({
             items, labelledBy: id, min: q.minSelect, max: q.maxSelect,
-            hint: fill(LINES.multiHint, { max: q.maxSelect }), submitLabel: LINES.multiGo,
-            onSubmit: (keys) => this.answer(q, keys),
+            hint: fill(LINES.multiHint, { max: q.maxSelect }), submitLabel: LINES.multiGo, help: q.help, skip,
+            onSubmit: (keys) => this.answer(q, { options: keys, scale: null }),
           }),
         );
         break;
+      case 'search':
+        this.controls(this.titlePicker(q, id, current, skip));
+        break;
+      case 'text': {
+        const optional = isOptional(q);
+        const field = textField({
+          label: plain(q.prompt),
+          labelledBy: id,
+          value: current?.text ?? '',
+          placeholder: q.placeholder ?? undefined,
+          maxLength: q.maxLength ?? 80,
+          help: q.help ?? undefined,
+          type: 'text',
+          submitLabel: LINES.textGo,
+          skip,
+          validate: (v) => (cleanText(v) ? null : optional ? LINES.textRequiredOptional : LINES.textRequired),
+          onSubmit: (v) => this.answer(q, { options: [], scale: null, text: cleanText(v)! }),
+        });
+        this.controls(field.el, 'input');
+        break;
+      }
       case 'scale': {
         const sc = q.scale!;
         this.controls(
-          scaleInput({
+          withSkip(scaleInput({
             min: sc.min, max: sc.max, step: sc.step, value: current?.scale ?? sc.initial, left: sc.left, right: sc.right,
-            labelledBy: id, submitLabel: LINES.scaleGo, onSubmit: (v) => this.answer(q, [], v),
-          }),
+            labelledBy: id, submitLabel: LINES.scaleGo, onSubmit: (v) => this.answer(q, { options: [], scale: v }),
+          })),
         );
         break;
       }
     }
   }
 
-  private answer(q: QuestionDTO, options: string[], scale?: number): void {
+  /** Favourite movies & shows: search the list, or add your own. */
+  private titlePicker(q: QuestionDTO, labelledBy: string, current: LocalAnswer | undefined, skip: SkipOption | undefined): HTMLElement {
+    const byKey = new Map(q.options.map((o) => [o.key, o]));
+    const item = (o: OptionDTO): SearchItem => ({ key: o.key, label: o.label, meta: optionMetaLine(o) });
+    const listed = (keys: readonly string[]) => keys.map((k) => byKey.get(k)).filter((o): o is OptionDTO => o != null).map(item);
+    const t = LINES.search;
+    return searchPicker({
+      labelledBy,
+      min: q.minSelect,
+      max: q.maxSelect,
+      maxLength: q.maxLength ?? 80,
+      allowCustom: Boolean(q.allowCustom),
+      placeholder: q.placeholder ?? t.placeholder,
+      help: q.help,
+      featured: listed(q.featured ?? []),
+      search: (text) => searchOptions(q.options, text).map(item),
+      match: (text) => {
+        const o = matchOption(q.options, text);
+        return o ? item(o) : undefined;
+      },
+      clean: cleanText,
+      sameTitle: (a, b) => titleKey(a) === titleKey(b),
+      selected: listed(current?.options ?? []),
+      custom: current?.custom ?? [],
+      text: {
+        hint: fill(t.hint, { max: q.maxSelect }),
+        featured: t.featured,
+        results: t.results,
+        picks: t.picks,
+        add: (title) => fill(t.add, { title }),
+        none: t.none,
+        full: fill(t.full, { max: q.maxSelect }),
+        own: t.own,
+        remove: (title) => fill(t.remove, { title }),
+        added: (title) => fill(t.added, { title }),
+        removed: (title) => fill(t.removed, { title }),
+      },
+      submitLabel: LINES.multiGo,
+      skip,
+      onSubmit: (p) => this.answer(q, { options: p.options, scale: null, ...(p.custom.length ? { custom: p.custom } : {}) }),
+    });
+  }
+
+  private answer(q: QuestionDTO, given: LocalAnswer): void {
     const s = this.state!;
     if (this.locked) {
       toast(LINES.errLocked, 4200);
       void this.go('review');
       return;
     }
-    s.answers[q.key] = { options, scale: scale ?? null };
+    // store what the server will: own titles that are in the list become picks
+    const a: LocalAnswer = q.kind === 'search' && !given.skipped
+      ? (({ options, custom }) => ({ options, scale: null, ...(custom.length ? { custom } : {}) }))(normaliseSearch(q, given.options, given.custom ?? []))
+      : given;
+    s.answers[q.key] = a;
     const nextStep = this.next(`q:${q.key}`);
     if (this.responseId) {
       this.queue?.enqueue({
         kind: 'answer',
         responseId: this.responseId,
         key: q.key,
-        body: scale != null ? { scale, ...(isQuestion(nextStep) ? { next: keyOf(nextStep) } : {}) } : { options, ...(isQuestion(nextStep) ? { next: keyOf(nextStep) } : {}) },
+        body: { ...bodyOf(a), ...(isQuestion(nextStep) ? { next: keyOf(nextStep) } : {}) },
       });
     }
 
+    const scale = a.scale;
     let me: string;
     let reaction: string | null;
     let action: string | null;
-    if (q.kind === 'scale' && scale != null && q.scale) {
+    if (a.skipped) {
+      me = `${q.skipLabel ?? LINES.skipLabel} ⏭️`;
+      reaction = pick(LINES.skipReactions);
+      action = 'wink';
+    } else if (q.kind === 'text') {
+      me = a.text ?? '';
+      reaction = q.reaction?.text ?? null;
+      action = q.reaction?.action ?? null;
+    } else if (q.kind === 'scale' && scale != null && q.scale) {
       const pctv = Math.round(((scale - q.scale.min) / (q.scale.max - q.scale.min)) * 100);
       me = `🔋 ${pctv}%`;
       const bucket = q.scale.reactions.find((r) => scale <= r.upTo) ?? q.scale.reactions.at(-1);
       reaction = bucket?.text ?? null;
       action = bucket?.action ?? null;
     } else {
-      const picked = options.map((k) => q.options.find((o) => o.key === k)).filter((o) => o != null);
-      me = picked.map((o) => `${o.emoji ? `${o.emoji} ` : ''}${o.label}`).join(' · ');
-      if (q.kind === 'multi' && q.reaction) {
+      const picked = a.options.map((k) => q.options.find((o) => o.key === k)).filter((o) => o != null);
+      me = answerText(q, a, '');
+      if ((q.kind === 'multi' || q.kind === 'search') && q.reaction) {
         reaction = q.reaction.text;
         action = q.reaction.action;
       } else {
@@ -1036,7 +1157,7 @@ export class FroggyApp {
       for (const [key, a] of Object.entries(local.answers)) {
         this.state!.answers[key] = a;
         if (this.responseId) {
-          this.queue?.enqueue({ kind: 'answer', responseId: this.responseId, key, body: a.scale != null ? { scale: a.scale } : { options: a.options } });
+          this.queue?.enqueue({ kind: 'answer', responseId: this.responseId, key, body: bodyOf(a) });
         }
       }
       const p = local.profile;
@@ -1089,6 +1210,7 @@ export class FroggyApp {
       if (t.cancelled) return;
       this.state!.submitted = true;
       this.result = response.result;
+      this.previous = null; // this version's result counts from now on
       this.locked = Boolean(response.lockedAt);
       void this.go('done');
     } catch (err) {
@@ -1121,9 +1243,11 @@ export class FroggyApp {
         void this.frog!.play('party');
       }
     }, reducedMotion() ? 0 : 900);
-    if (!(await this.say(fill(LINES.done, this.vars()), t))) return;
+    const legacy = this.legacy;
+    const result = this.currentResult();
+    if (!(await this.say(fill(legacy ? LINES.doneLegacy : LINES.done, this.vars()), t))) return;
 
-    const a = this.result?.archetype;
+    const a = result?.archetype;
     this.doneCard = null;
     if (a) {
       this.doneCard = h(
@@ -1137,7 +1261,7 @@ export class FroggyApp {
       shell.thread.block(this.doneCard);
       shell.thread.announce(`${LINES.doneVibe}: ${a.name}. ${a.blurb}`);
     }
-    writeHandoff(s.profile.displayName, this.result, s.profile);
+    writeHandoff(s.profile.displayName, result, s.profile);
     if (!this.onDone) prefetchEvents();
     const p = s.profile;
     const city = s.questionnaire.cities.find((c) => c.slug === p.citySlug);
@@ -1151,10 +1275,22 @@ export class FroggyApp {
         this.onDone
           ? { label: this.doneLabel ?? LINES.doneTables, onClick: () => this.finish() }
           : { label: LINES.doneTables, onClick: () => void this.handoff() },
-        { label: `${LINES.doneEdit} ✏️`, kind: 'ghost', onClick: () => void this.go('review') },
+        legacy
+          ? { label: `${LINES.doneNew} ✨`, kind: 'ghost', onClick: () => void this.startNew() }
+          : { label: `${LINES.doneEdit} ✏️`, kind: 'ghost', onClick: () => void this.go('review') },
       ]),
       'first',
     );
+  }
+
+  /** From the done screen of someone who took an older version: on to the new questions. */
+  private async startNew(): Promise<void> {
+    try {
+      await this.ensureStarted();
+      void this.go(frontier(this.state!), { me: `${LINES.doneNew} ✨` });
+    } catch (err) {
+      toast(this.errorLine(err), 4200);
+    }
   }
 
   /** On a page that stays put: close, and hand back once the dialog's history entry is gone. */
@@ -1162,7 +1298,7 @@ export class FroggyApp {
     const cb = this.onDone;
     const s = this.state;
     if (!cb || !s) return this.close();
-    const done: FroggyDone = { name: s.profile.displayName, result: this.result, profile: s.profile };
+    const done: FroggyDone = { name: s.profile.displayName, result: this.currentResult(), profile: s.profile };
     if (this.pushedHistory && history.state?.froggy) {
       addEventListener('popstate', () => cb(done), { once: true });
       this.close();
@@ -1218,16 +1354,7 @@ export class FroggyApp {
   }
 
   private answerLabel(q: QuestionDTO): string {
-    const a = this.state!.answers[q.key];
-    if (!a) return '';
-    if (q.kind === 'scale' && q.scale && a.scale != null) {
-      return `🔋 ${Math.round(((a.scale - q.scale.min) / (q.scale.max - q.scale.min)) * 100)}%`;
-    }
-    return a.options
-      .map((k) => q.options.find((o) => o.key === k))
-      .filter((o) => o != null)
-      .map((o) => `${o.emoji ? `${o.emoji} ` : ''}${o.label}`)
-      .join(' · ');
+    return answerText(q, this.state!.answers[q.key], LINES.skipped);
   }
 
   /* ============================================================== errors */

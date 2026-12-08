@@ -3,17 +3,23 @@
  * Generates a SQL migration that publishes a questionnaire version from its JSON source.
  *
  *   node scripts/gen-content-migration.mjs supabase/content/questionnaire.vibe.v1.json 20261206000500
+ *   node scripts/gen-content-migration.mjs supabase/content/questionnaire.vibe.v2.json 20261210000200 --skip-cities
  *
  * Content is edited in JSON (readable, reviewable); the migration is what ships, so every
  * environment gets exactly the same questions. To change copy after launch, add a v2 JSON and
  * generate a new migration — published responses stay pinned to the version they answered.
+ *
+ * --skip-cities: don't (re)seed public.cities. Use it for every version after the first: hq edits
+ * cities in production, and re-seeding them would overwrite those edits.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 
-const [, , srcArg, stampArg] = process.argv;
+const args = process.argv.slice(2);
+const skipCities = args.includes('--skip-cities');
+const [srcArg, stampArg] = args.filter((a) => !a.startsWith('--'));
 if (!srcArg || !stampArg || !/^\d{14}$/.test(stampArg)) {
-  console.error('usage: gen-content-migration.mjs <content.json> <YYYYMMDDHHMMSS>');
+  console.error('usage: gen-content-migration.mjs <content.json> <YYYYMMDDHHMMSS> [--skip-cities]');
   process.exit(1);
 }
 
@@ -32,9 +38,12 @@ for (const q of doc.questions ?? []) {
     if (optKeys.has(o.key)) fail(`duplicate option key ${q.key}.${o.key}`);
     optKeys.add(o.key);
   }
+  for (const f of q.featured ?? []) if (!optKeys.has(f)) fail(`${q.key} features unknown option ${f}`);
+  if (q.kind === 'text' && q.options?.length) fail(`text question ${q.key} must not have options`);
 }
 
-const { cities = [], ...questionnaire } = doc;
+const { cities: allCities = [], ...questionnaire } = doc;
+const cities = skipCities ? [] : allCities;
 const json = JSON.stringify(questionnaire);
 const tag = '$froggy_content$';
 if (json.includes(tag)) fail('content contains the dollar-quote tag');

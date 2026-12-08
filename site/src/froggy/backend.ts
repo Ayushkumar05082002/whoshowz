@@ -13,9 +13,15 @@ export interface AuthUser {
   email: string | null;
 }
 
+/** One answer: exactly one of options (+ custom on search questions), scale, text or skip. */
 export interface AnswerBody {
   options?: string[];
+  /** search questions: titles that aren't in the list. */
+  custom?: string[];
   scale?: number;
+  text?: string;
+  /** Pass over an optional question. */
+  skip?: true;
   next?: string | null;
 }
 

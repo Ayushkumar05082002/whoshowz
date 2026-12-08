@@ -14,7 +14,7 @@ select api.upsert_profile((select id from _ids where name = 'alice'), '{"display
 select api.upsert_profile((select id from _ids where name = 'bob'), '{"displayName":"Bob"}');
 select api.save_answer((select id from _ids where name = 'alice'),
   (select r.id from public.responses r where r.user_id = (select id from _ids where name = 'alice')),
-  'friday_invite', array['shoes_on'], null, 'social_battery');
+  'stranger_room', array['start_conversations'], null, 'ideal_weekend');
 
 -- ---------------------------------------------------------------- anon
 set local role anon;
@@ -50,7 +50,7 @@ select pg_temp.throws(
   $$ delete from public.answers $$,
   '42501', 'alice cannot delete answers directly');
 select pg_temp.throws(
-  $$ select api.save_answer(auth.uid(), gen_random_uuid(), 'friday_invite', array['blanket']) $$,
+  $$ select api.save_answer(auth.uid(), gen_random_uuid(), 'stranger_room', array['observe_first']) $$,
   '42501', 'alice cannot call api.save_answer directly');
 select pg_temp.throws(
   $$ select private.compute_result(gen_random_uuid()) $$,

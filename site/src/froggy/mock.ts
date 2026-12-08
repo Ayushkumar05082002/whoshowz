@@ -5,10 +5,12 @@
  *
  *   · any 6-digit code verifies, except 000000 (→ invalid code)
  *   · taken@example.com (or any email already used in this browser) behaves like an existing account
+ *   · a stored response to an older questionnaire version becomes `previous` (as on the server)
  */
-import content from '@content/questionnaire.vibe.v1.json';
+import content from '@content/questionnaire.vibe.v2.json';
 import type {
-  AnswerDTO, MeDTO, ProfileDTO, ProfilePatch, QuestionnaireDTO, ResponseDTO, SaveAnswerResultDTO,
+  AnswerDTO, MeDTO, PreviousResponseDTO, ProfileDTO, ProfilePatch, QuestionDTO, QuestionnaireDTO, ResponseDTO,
+  SaveAnswerResultDTO,
 } from '@shared/contract.ts';
 import {
   CITY_SLUG_RE, E164_RE, LANGUAGES, OTP_RE, RULES_VERSION, cleanName, isValidName, showsTablePref,
@@ -17,9 +19,11 @@ import {
 import {
   ApiError, type AnswerBody, type AuthUser, type Backend, type EmailCodeResult, type SignInCodeResult,
 } from './backend.ts';
-import { computeResult, type ContentDoc, type Picks } from './scoring.ts';
+import { choiceProblem, cleanText, normaliseSearch } from './answers.ts';
+import { computeResult, isMultiKind, type ContentDoc, type Picks } from './scoring.ts';
 
 const DOC = content as unknown as ContentDoc;
+const REQUIRED = DOC.questions.filter((q) => q.required !== false).map((q) => q.key);
 const KEY = 'whoshowz-froggy-mock';
 
 interface MockUser {
@@ -28,6 +32,8 @@ interface MockUser {
   isAnonymous: boolean;
   profile: ProfileDTO | null;
   response: ResponseDTO | null;
+  /** A submitted response to an older questionnaire version. */
+  previous?: ResponseDTO | null;
 }
 interface MockDb {
   users: Record<string, MockUser>;
@@ -54,14 +60,22 @@ export function toQuestionnaireDTO(doc: ContentDoc): QuestionnaireDTO {
       prompt: q.prompt,
       lead: q.lead ?? null,
       leadAction: q.leadAction ?? null,
-      minSelect: q.kind === 'multi' ? (q.minSelect ?? 1) : q.kind === 'scale' ? 0 : 1,
-      maxSelect: q.kind === 'multi' ? (q.maxSelect ?? 1) : q.kind === 'scale' ? 0 : 1,
+      required: q.required !== false,
+      minSelect: isMultiKind(q.kind) ? (q.minSelect ?? 1) : q.kind === 'scale' ? 0 : 1,
+      maxSelect: isMultiKind(q.kind) ? (q.maxSelect ?? 1) : q.kind === 'scale' ? 0 : 1,
+      allowCustom: Boolean(q.allowCustom),
+      maxLength: q.maxLength ?? (q.kind === 'text' || q.kind === 'search' ? 80 : null),
+      placeholder: q.placeholder ?? null,
+      help: q.help ?? null,
+      skipLabel: q.skipLabel ?? null,
+      featured: q.featured ?? [],
       scale: q.scale
         ? { min: q.scale.min, max: q.scale.max, step: q.scale.step, initial: q.scale.initial, left: q.scale.left, right: q.scale.right, reactions: q.scale.reactions }
         : null,
       reaction: q.reaction ?? null,
       options: (q.options ?? []).map((o) => ({
         key: o.key, label: o.label, emoji: o.emoji ?? null, reaction: o.reaction ?? null, action: o.action ?? null,
+        meta: o.meta && Object.keys(o.meta).length ? o.meta : null, exclusive: Boolean(o.exclusive), group: o.group ?? null,
       })),
     })),
     cities: [...doc.cities].sort((a, b) => a.sort - b.sort).map(({ slug, name, status }) => ({ slug, name, status })),
@@ -69,6 +83,7 @@ export function toQuestionnaireDTO(doc: ContentDoc): QuestionnaireDTO {
 }
 
 const invalid = (message: string) => new ApiError(422, 'validation_failed', message);
+const QUESTIONS: ReadonlyMap<string, QuestionDTO> = new Map(toQuestionnaireDTO(DOC).questions.map((q) => [q.key, q]));
 
 export class MockBackend implements Backend {
   readonly kind = 'mock' as const;
@@ -185,22 +200,42 @@ export class MockBackend implements Backend {
     return toQuestionnaireDTO(DOC);
   }
 
+  /** A response to an older version: a submitted one is kept as `previous`, an unfinished one dropped. */
+  private upgrade(u: MockUser): void {
+    if (!u.response || u.response.version === DOC.version) return;
+    if (u.response.status === 'submitted') u.previous = u.response;
+    u.response = null;
+    this.save();
+  }
+
+  private previousOf(u: MockUser): PreviousResponseDTO | null {
+    const p = u.previous;
+    if (!p || p.status !== 'submitted' || u.response?.status === 'submitted') return null;
+    return { id: p.id, version: p.version, submittedAt: p.submittedAt ?? p.startedAt, result: p.result };
+  }
+
+  private state(u: MockUser): MeDTO {
+    return { user: this.authUser(u), profile: u.profile, response: u.response && this.withProgress(u.response), previous: this.previousOf(u) };
+  }
+
   async me(): Promise<MeDTO> {
     await this.tick();
     const u = this.me_();
-    return { user: this.authUser(u), profile: u.profile, response: u.response && this.withProgress(u.response) };
+    this.upgrade(u);
+    return this.state(u);
   }
 
   async start(): Promise<MeDTO> {
     await this.tick();
     const u = this.me_();
+    this.upgrade(u);
     u.response ??= {
       id: crypto.randomUUID(), version: DOC.version, status: 'in_progress', currentQuestionKey: null,
       startedAt: new Date().toISOString(), submittedAt: null, lockedAt: null, answers: {},
-      progress: { answered: 0, total: DOC.questions.length }, result: null,
+      progress: { answered: 0, total: REQUIRED.length }, result: null,
     };
     this.save();
-    return { user: this.authUser(u), profile: u.profile, response: this.withProgress(u.response) };
+    return this.state(u);
   }
 
   private ownResponse(id: string): ResponseDTO {
@@ -209,14 +244,15 @@ export class MockBackend implements Backend {
     return r;
   }
 
+  /** As on the server: progress counts the required questions. */
   private withProgress(r: ResponseDTO): ResponseDTO {
-    r.progress = { answered: Object.keys(r.answers).length, total: DOC.questions.length };
+    r.progress = { answered: REQUIRED.filter((k) => k in r.answers).length, total: REQUIRED.length };
     return r;
   }
 
   private picks(r: ResponseDTO): Picks {
     const out: Picks = {};
-    for (const [k, a] of Object.entries(r.answers)) out[k] = { options: a.options, scale: a.scale };
+    for (const [k, a] of Object.entries(r.answers)) out[k] = { options: a.options, scale: a.scale, custom: a.custom ?? [] };
     return out;
   }
 
@@ -228,28 +264,47 @@ export class MockBackend implements Backend {
     if (!q) throw new ApiError(404, 'not_found', 'question_not_found');
     if (body.next != null && !DOC.questions.some((x) => x.key === body.next)) throw invalid('unknown_next_question');
 
+    // the same rules (and messages) as api.save_answer
+    const dto = QUESTIONS.get(q.key)!;
+    const now = new Date().toISOString();
+    const blank = { options: [] as string[], scale: null, text: null, custom: [] as string[], skipped: false, updatedAt: now };
+    const hasInput = body.options !== undefined || body.custom !== undefined || body.scale !== undefined || body.text !== undefined;
     let answer: AnswerDTO;
-    if (q.kind === 'scale') {
+    if (body.skip) {
+      if (q.required !== false) throw invalid('answer_required');
+      if (hasInput) throw invalid('skip_conflict');
+      answer = { ...blank, skipped: true };
+    } else if (q.kind === 'scale') {
       const s = q.scale!;
-      if (body.scale == null || body.options) throw invalid('scale_value_required');
+      if (body.scale == null || body.options || body.text !== undefined) throw invalid('scale_value_required');
       if (body.scale < s.min || body.scale > s.max || (body.scale - s.min) % s.step !== 0) throw invalid('scale_out_of_range');
-      answer = { options: [], scale: body.scale, updatedAt: new Date().toISOString() };
+      answer = { ...blank, scale: body.scale };
+    } else if (q.kind === 'text') {
+      if (body.options || body.custom || body.scale != null) throw invalid('text_required');
+      const text = cleanText(body.text);
+      if (!text) throw invalid('text_required');
+      if (text.length > (dto.maxLength ?? 80)) throw invalid('text_too_long');
+      answer = { ...blank, text };
     } else {
-      const opts = body.options ?? [];
-      const min = q.kind === 'multi' ? (q.minSelect ?? 1) : 1;
-      const max = q.kind === 'multi' ? (q.maxSelect ?? 1) : 1;
-      if (body.scale != null) throw invalid('options_required');
-      if (opts.length < min || opts.length > max) throw invalid('wrong_number_of_options');
-      if (new Set(opts).size !== opts.length) throw invalid('duplicate_options');
-      if (opts.some((k) => !q.options?.some((o) => o.key === k))) throw invalid('unknown_option');
-      answer = { options: opts, scale: null, updatedAt: new Date().toISOString() };
+      if (body.scale != null || body.text !== undefined) throw invalid('options_required');
+      const keys = body.options ?? [];
+      if (new Set(keys).size !== keys.length) throw invalid('duplicate_options');
+      if (keys.some((k) => !dto.options.some((o) => o.key === k))) throw invalid('unknown_option');
+      if (body.custom?.length && !(q.kind === 'search' && q.allowCustom)) throw invalid('custom_not_allowed');
+      if (body.custom?.some((c) => (cleanText(c)?.length ?? 0) > (dto.maxLength ?? 80))) throw invalid('custom_too_long');
+      const { options, custom } = q.kind === 'search' ? normaliseSearch(dto, keys, body.custom ?? []) : { options: keys, custom: [] };
+      const total = options.length + custom.length;
+      if (total < Math.max(dto.minSelect, 1) || total > dto.maxSelect) throw invalid('selection_count_invalid');
+      const problem = choiceProblem(dto, options);
+      if (problem) throw invalid(problem);
+      answer = { ...blank, options, custom };
     }
     r.answers[questionKey] = answer;
     if (body.next !== undefined) r.currentQuestionKey = body.next;
     if (r.status === 'submitted') r.result = computeResult(DOC, this.picks(r));
     this.withProgress(r);
     this.save();
-    return { status: r.status, currentQuestionKey: r.currentQuestionKey, progress: r.progress, result: r.result };
+    return { status: r.status, currentQuestionKey: r.currentQuestionKey, progress: r.progress, result: r.result, answer };
   }
 
   async setProgress(responseId: string, questionKey: string): Promise<void> {

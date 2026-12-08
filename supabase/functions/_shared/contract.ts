@@ -16,12 +16,25 @@ export const KeySchema = z.string().regex(KEY_RE, 'invalid_key');
 export const UuidSchema = z.uuid();
 export const SlugSchema = z.string().regex(/^[a-z0-9-]{2,40}$/, 'invalid_slug');
 
+/** Longest free-text answer the API accepts (each question also sets its own, smaller limit). */
+export const ANSWER_TEXT_MAX = 200;
+
+/**
+ * One answer. Exactly one of:
+ *   options (+ custom on search questions) · scale · text · skip (optional questions only)
+ */
 export const SaveAnswerBody = z.strictObject({
   options: z.array(KeySchema).max(12).optional(),
+  /** search questions: entries that aren't in the list (the server matches known titles). */
+  custom: z.array(z.string().max(ANSWER_TEXT_MAX)).max(12).optional(),
   scale: z.number().int().min(-1000).max(1000).optional(),
+  text: z.string().max(ANSWER_TEXT_MAX).optional(),
+  skip: z.literal(true).optional(),
   next: KeySchema.nullable().optional(),
-}).refine((b) => (b.options === undefined) !== (b.scale === undefined), {
-  message: 'send exactly one of options or scale',
+}).refine((b) => [b.options, b.scale, b.text, b.skip].filter((x) => x !== undefined).length === 1, {
+  message: 'send exactly one of options, scale, text or skip',
+}).refine((b) => b.custom === undefined || b.options !== undefined, {
+  message: 'custom goes with options',
 });
 
 export const ProgressBody = z.strictObject({ question: KeySchema });
@@ -102,11 +115,26 @@ export type VerifyInput = z.input<typeof VerifyBody>;
 
 /* ----------------------------------------------------------------- responses */
 
-export type QuestionKind = 'single' | 'multi' | 'this_or_that' | 'scale';
+/**
+ * single · multi · this_or_that · scale (v1) · search (pick from a long searchable list, maybe
+ * adding your own) · text (a short free answer)
+ */
+export type QuestionKind = 'single' | 'multi' | 'this_or_that' | 'scale' | 'search' | 'text';
 
 export interface ReactionDTO {
   text: string;
   action: string;
+}
+
+/** Display/search data for list options such as a movie (every field optional). */
+export interface OptionMetaDTO {
+  year?: number;
+  /** movie · show · anime */
+  type?: string;
+  /** bollywood · tamil · hollywood · korean · anime … */
+  origin?: string;
+  /** Other names people search by ("DDLJ", "KGF"). */
+  aka?: string[];
 }
 
 export interface OptionDTO {
@@ -115,6 +143,11 @@ export interface OptionDTO {
   emoji: string | null;
   reaction: string | null;
   action: string | null;
+  meta?: OptionMetaDTO | null;
+  /** Picked on its own only ("prefer not to say"): picking it clears the rest. */
+  exclusive?: boolean;
+  /** At most one option per group (e.g. one drinking habit). */
+  group?: string | null;
 }
 
 export interface ScaleDTO {
@@ -135,8 +168,20 @@ export interface QuestionDTO {
   prompt: string;
   lead: string | null;
   leadAction: string | null;
+  /** false = optional: it can be skipped and never blocks submitting. Missing = true (older API). */
+  required?: boolean;
   minSelect: number;
   maxSelect: number;
+  /** search: people may add entries that aren't in the list. */
+  allowCustom?: boolean;
+  /** text answers and own search entries: the longest accepted (characters). */
+  maxLength?: number | null;
+  placeholder?: string | null;
+  help?: string | null;
+  /** Label of the skip button on optional questions. */
+  skipLabel?: string | null;
+  /** search: option keys shown before anything is typed. */
+  featured?: string[];
   scale: ScaleDTO | null;
   /** Reaction after a multi-select "continue". */
   reaction: ReactionDTO | null;
@@ -170,6 +215,12 @@ export interface QuestionnaireDTO {
 export interface AnswerDTO {
   options: string[];
   scale: number | null;
+  /** text questions. */
+  text?: string | null;
+  /** search questions: own entries (not in the list). */
+  custom?: string[];
+  /** An optional question passed over on purpose. */
+  skipped?: boolean;
   updatedAt: string;
 }
 
@@ -189,6 +240,8 @@ export interface ResultDTO {
   traits: Record<Trait, number>;
   tags: Record<string, string[]>;
   archetype: ArchetypeDTO | null;
+  /** Titles picked on search questions (v2+): list picks first, then own entries. */
+  favourites?: string[];
 }
 
 export type ResponseStatus = 'in_progress' | 'submitted';
@@ -225,10 +278,24 @@ export interface UserDTO {
   email: string | null;
 }
 
+/** A submitted response to an older version of the questionnaire. */
+export interface PreviousResponseDTO {
+  id: string;
+  version: number;
+  submittedAt: string;
+  result: ResultDTO | null;
+}
+
 export interface MeDTO {
   user: UserDTO;
   profile: ProfileDTO | null;
+  /** The response to the current questionnaire version (null = not started). */
   response: ResponseDTO | null;
+  /**
+   * Took the quiz before it changed and hasn't submitted the current version yet: that result
+   * still counts (booking, matching) until they do. Older API versions didn't send this.
+   */
+  previous?: PreviousResponseDTO | null;
 }
 
 export interface SaveAnswerResultDTO {
@@ -236,6 +303,8 @@ export interface SaveAnswerResultDTO {
   currentQuestionKey: string | null;
   progress: ProgressDTO;
   result: ResultDTO | null;
+  /** The answer as stored: own entries that match a listed title come back as picks. */
+  answer?: AnswerDTO | null;
 }
 
 export interface AdminResponseItemDTO {

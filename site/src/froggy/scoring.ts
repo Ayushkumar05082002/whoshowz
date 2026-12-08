@@ -1,8 +1,8 @@
 /**
- * TypeScript port of private.compute_result (migrations/…_scoring.sql), used by the mock backend
- * and by the parity unit test. The database stays the source of truth in production.
+ * TypeScript port of private.compute_result (migrations/…_scoring.sql, …_questionnaire_v2.sql),
+ * used by the mock backend and by the parity unit test. The database stays the source of truth.
  */
-import type { ArchetypeDTO, ResultDTO } from '@shared/contract.ts';
+import type { ArchetypeDTO, OptionMetaDTO, QuestionKind, ResultDTO } from '@shared/contract.ts';
 import type { Trait } from '@shared/rules.ts';
 
 /* The content document (supabase/content/questionnaire.*.json) — includes the private weights. */
@@ -12,19 +12,36 @@ export interface ContentOption {
   label: string;
   reaction?: string;
   action?: string;
+  /** Public display/search data (catalog options: year, type, origin, aka). */
+  meta?: OptionMetaDTO;
+  /** Can only be picked on its own ("prefer not to say"). */
+  exclusive?: boolean;
+  /** Options sharing a group are mutually exclusive. */
+  group?: string;
   traits?: Partial<Record<string, number>>;
-  tags?: Record<string, string>;
+  /** { dimension: value } — a value may be a list (a title's genres). */
+  tags?: Record<string, string | string[]>;
 }
 export interface ContentQuestion {
   key: string;
   chapter: string;
-  kind: 'single' | 'multi' | 'this_or_that' | 'scale';
+  kind: QuestionKind;
   lead?: string;
   leadAction?: string;
   prompt: string;
   minSelect?: number;
   maxSelect?: number;
+  /** false = optional (can be skipped). Default true. */
   required?: boolean;
+  /** search: people may add titles that aren't in the list. */
+  allowCustom?: boolean;
+  /** text / custom entries: longest answer accepted. */
+  maxLength?: number;
+  placeholder?: string;
+  help?: string;
+  skipLabel?: string;
+  /** search: options shown before anything is typed. */
+  featured?: string[];
   reaction?: { text: string; action: string };
   scale?: {
     min: number;
@@ -51,7 +68,7 @@ export interface ContentDoc {
 }
 
 export interface Picks {
-  [questionKey: string]: { options: string[]; scale: number | null };
+  [questionKey: string]: { options: string[]; scale: number | null; custom?: string[] };
 }
 
 /**
@@ -59,7 +76,9 @@ export interface Picks {
  * 0.1125 is stored as 0.11249999…, and Math.round sends -112.5 to -112.
  */
 const round3 = (n: number) => (Math.sign(n) * Math.round(Math.abs(n) * 1000 + 1e-9)) / 1000 || 0;
-const maxSelectOf = (q: ContentQuestion) => (q.kind === 'multi' ? (q.maxSelect ?? 1) : 1);
+export const isMultiKind = (kind: QuestionKind): boolean => kind === 'multi' || kind === 'search';
+const maxSelectOf = (q: ContentQuestion) => (isMultiKind(q.kind) ? (q.maxSelect ?? 1) : 1);
+const tagValues = (v: string | string[]): string[] => (Array.isArray(v) ? v : [v]);
 
 export function computeResult(doc: ContentDoc, picks: Picks): ResultDTO {
   const sums = new Map<string, number>();
@@ -109,18 +128,21 @@ export function computeResult(doc: ContentDoc, picks: Picks): ResultDTO {
     traits[t as Trait] = m ? round3(Math.max(-1, Math.min(1, s / m))) : 0;
   }
 
-  // tags: per dimension, by frequency then first appearance
+  // tags: per dimension, by frequency then first appearance (question, option, list position)
   const seen = new Map<string, Map<string, { n: number; first: number }>>();
   doc.questions.forEach((q, qi) => {
     const pick = picks[q.key];
     if (!pick) return;
     (q.options ?? []).forEach((o, oi) => {
       if (!pick.options.includes(o.key)) return;
-      for (const [dim, val] of Object.entries(o.tags ?? {})) {
-        const d = seen.get(dim) ?? new Map<string, { n: number; first: number }>();
-        const cur = d.get(val);
-        d.set(val, { n: (cur?.n ?? 0) + 1, first: Math.min(cur?.first ?? Infinity, (qi + 1) * 100 + (oi + 1)) });
-        seen.set(dim, d);
+      for (const [dim, raw] of Object.entries(o.tags ?? {})) {
+        tagValues(raw).forEach((val, vi) => {
+          const d = seen.get(dim) ?? new Map<string, { n: number; first: number }>();
+          const cur = d.get(val);
+          const pos = ((qi + 1) * 10000 + (oi + 1)) * 100 + (vi + 1);
+          d.set(val, { n: (cur?.n ?? 0) + 1, first: Math.min(cur?.first ?? Infinity, pos) });
+          seen.set(dim, d);
+        });
       }
     });
   });
@@ -140,5 +162,14 @@ export function computeResult(doc: ContentDoc, picks: Picks): ResultDTO {
     }
   }
 
-  return { traits, tags, archetype: best };
+  // favourites: catalog picks on search questions (in list order), then the person's own entries
+  const favourites: string[] = [];
+  for (const q of doc.questions) {
+    const pick = picks[q.key];
+    if (q.kind !== 'search' || !pick) continue;
+    for (const o of q.options ?? []) if (pick.options.includes(o.key)) favourites.push(o.label);
+    favourites.push(...(pick.custom ?? []));
+  }
+
+  return { traits, tags, archetype: best, ...(favourites.length ? { favourites } : {}) };
 }

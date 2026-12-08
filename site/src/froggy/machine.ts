@@ -4,11 +4,12 @@
  *
  * Steps are strings so they persist and test easily:
  *   name · chapter:<key> · q:<key> · city · age · gender · tablePref · languages · whatsapp ·
- *   email · otp · rules   (+ out-of-flow: welcome, resume, signin, signinOtp, submit, done,
- *   review, underage)
+ *   email · otp · rules   (+ out-of-flow: welcome, resume, refresh, signin, signinOtp, submit,
+ *   done, review, underage)
  */
-import type { AnswerDTO, ProfileDTO, QuestionnaireDTO } from '@shared/contract.ts';
+import type { ProfileDTO, QuestionnaireDTO } from '@shared/contract.ts';
 import { RULES_VERSION, showsTablePref, type Gender } from '@shared/rules.ts';
+import type { LocalAnswer } from './answers.ts';
 
 export type StepId = string;
 
@@ -18,7 +19,8 @@ export const CONTACT = ['whatsapp', 'email', 'otp', 'rules'] as const;
 export interface FlowState {
   questionnaire: QuestionnaireDTO;
   profile: ProfileDTO;
-  answers: Record<string, Pick<AnswerDTO, 'options' | 'scale'>>;
+  /** Answered questions (a skipped optional question counts: it holds `skipped: true`). */
+  answers: Record<string, LocalAnswer>;
   user: { isAnonymous: boolean; email: string | null };
   /** A code was sent to this address and awaits verification. */
   pendingEmail: string | null;

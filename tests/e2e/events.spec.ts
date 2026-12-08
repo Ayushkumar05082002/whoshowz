@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { MOCK_KEY, dialog, expectAccessible, mockDb, openFroggy, walk } from './helpers.ts';
+import { MOCK_KEY, dialog, expectAccessible, mockDb, nextStep, openFroggy, seedV1User, walk } from './helpers.ts';
 
 /*
  * /events/ on the in-browser mock (VITE_FROGGY_MOCK=1): the sample events, dated from today, and a
@@ -41,9 +41,9 @@ async function signIn(page: Page, who: { status?: 'submitted' | 'in_progress' } 
           languages: ['english', 'hindi'], whatsapp: '+919876543210', rulesVersion: 'v1', rulesAcceptedAt: '2026-12-01T10:00:00.000Z',
         },
         response: {
-          id: '5d1f9c2e-0000-4000-8000-0000000e2e00', version: 1, status: submitted ? 'submitted' : 'in_progress', currentQuestionKey: null,
+          id: '5d1f9c2e-0000-4000-8000-0000000e2e00', version: 2, status: submitted ? 'submitted' : 'in_progress', currentQuestionKey: null,
           startedAt: '2026-12-01T10:00:00.000Z', submittedAt: submitted ? '2026-12-01T10:05:00.000Z' : null, lockedAt: null, answers: {},
-          progress: { answered: submitted ? 14 : 9, total: 14 },
+          progress: { answered: submitted ? 11 : 6, total: 11 },
           result: submitted ? RESULT : null,
         },
       },
@@ -181,11 +181,31 @@ test.describe('events page', () => {
     await expect(picks.first().locator('a.card-link')).toHaveAttribute('href', top!);
   });
 
+  test('took the old quiz: that vibe still counts — picks, and booking without retaking it', async ({ page }) => {
+    await seedV1User(page);
+    // Froggy has seen the new version (the old response is now `previous`)
+    await page.goto('/');
+    await openFroggy(page);
+    expect((await nextStep(page)).step).toBe('refresh');
+    await page.keyboard.press('Escape');
+    const db = await mockDb(page);
+    expect(db!.users['e2e-asha']).toMatchObject({ response: null, previous: { version: 1, status: 'submitted' } });
+
+    await page.goto('/events/');
+    await expect(page.locator('#top')).toHaveAttribute('data-state', 'personal');
+    await expect(page.locator('#picks')).toBeVisible();
+    await openTable(page);
+    await expect(cta(page)).toHaveText('save my seat · ₹299');
+    await cta(page).click();
+    await checkout(page).locator('.is-pay').click();
+    await expect(page.locator('#confirm .cf-kick')).toHaveText('seat locked ✓');
+  });
+
   test('quiz half done: the hero offers to finish it', async ({ page }) => {
     await signIn(page, { status: 'in_progress' });
     await page.goto('/events/');
     await expect(page.locator('#top')).toHaveAttribute('data-state', 'resume');
-    await expect(page.locator('#hero-banner')).toContainText("you're 9/14 in");
+    await expect(page.locator('#hero-banner')).toContainText("you're 6/11 in");
     await expect(page.locator('#hero-banner [data-froggy="events-resume"]')).toBeVisible();
     await expect(page.locator('#picks')).toBeHidden();
   });

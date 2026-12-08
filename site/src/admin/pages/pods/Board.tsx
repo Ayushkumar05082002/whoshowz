@@ -39,6 +39,7 @@ const toPodGuest = (g: RosterGuestDTO): PodGuest => ({
   energy: g.traits?.energy ?? null,
   archetype: g.archetype?.key ?? null,
   womenOnly: g.table_pref === 'women_only',
+  drinks: g.tags?.drinks?.[0] ?? null,
 });
 
 function fromBoard(b: PodsBoardDTO): LocalPod[] {

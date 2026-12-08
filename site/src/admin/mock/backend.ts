@@ -4,7 +4,7 @@
  * Same routes, permissions, masking and error shapes as /v1/admin/*. Changes last for the tab
  * (sessionStorage). Never in production builds: CI greps dist for the marker above.
  */
-import { archetypes, chapters, questions } from '@content/questionnaire.vibe.v1.json';
+import content from '@content/questionnaire.vibe.v2.json';
 import {
   AdminProfilePatch, BannerCreateBody, BannerPatchBody, CampaignAudienceBody, CampaignCreateBody, CampaignSendBody, CampaignUpdateBody,
   NotificationsQuery, SENDER_VARS, TemplatePatchBody, CancelBookingBody, CancelEventBody, CityBody, CompBookingBody,
@@ -12,7 +12,7 @@ import {
   StaffPatchBody, SuspendBody, VenueCreateBody, VenuePatchBody,
   type AdminBookingDetailDTO, type AdminBookingDTO, type AdminEventDetailDTO, type AdminEventDTO, type AdminMeDTO, type AdminPaymentDTO,
   type AnalyticsDTO, type AuditDTO, type DashboardDTO, type EventStats, type NoteDTO, type PersonDetailDTO, type PersonDTO,
-  type PodsBoardDTO, type RosterGuestDTO, type StaffDTO, type SystemDTO, type VenueDTO,
+  type PodsBoardDTO, type QuizAnswerDTO, type RosterGuestDTO, type StaffDTO, type SystemDTO, type VenueDTO,
   type AudienceCountDTO, type AudienceInput, type CampaignDTO, type Consent, type MessageStatsDTO, type NotificationDTO, type TemplateDTO,
 } from '@shared/admin-contract.ts';
 import { usedVars } from '@shared/email-render.ts';
@@ -21,10 +21,14 @@ import { BUILTIN_FORMATS } from '@shared/rules.ts';
 import { checkSetting, SETTINGS } from '@shared/settings.ts';
 import type { z } from 'zod';
 import { ApiError } from '../../shared/http.ts';
+import type { ContentDoc, ContentOption } from '../../froggy/scoring.ts';
 import type { AdminBackend, AuthState, RequestOpts, TotpEnrolment } from '../backend.ts';
 import {
   istWhen, MOCK_MARKER, seed, uid, type MBooking, type MCampaign, type MEvent, type MNotification, type MockDb, type MPayment, type MPerson,
 } from './db.ts';
+
+const { archetypes, chapters, questions } = content as unknown as ContentDoc;
+const MOCK_JOBS = ['Product designer', 'Software engineer', 'CA', 'Founder', 'Marketing lead', 'Doctor', 'Teacher'];
 
 const DB_KEY = `${MOCK_MARKER}-db`;
 const AUTH_KEY = `${MOCK_MARKER}-auth`;
@@ -363,6 +367,7 @@ export class MockAdminBackend implements AdminBackend {
       display_name: p?.display_name ?? null, email: this.email(p), whatsapp: this.phone(p),
       age_bracket: p?.age_bracket ?? null, gender: p?.gender ?? null, table_pref: p?.table_pref ?? null, languages: p?.languages ?? [],
       archetype: arch(p?.archetype ?? null), traits: p?.traits ?? null, pod_id: pod?.id ?? null, pod_label: pod?.label ?? null,
+      tags: p ? this.quiz(p).tags : null,
     };
   }
 
@@ -1521,20 +1526,40 @@ export class MockAdminBackend implements AdminBackend {
     return page(rows.map((p) => this.personDTO(p)), q);
   }
 
-  private answers(p: MPerson) {
-    if (p.quiz_status !== 'submitted') return [];
+  /** A made-up but stable quiz (current version) for a demo person: answers, and the tags they give. */
+  private quiz(p: MPerson): { answers: QuizAnswerDTO[]; tags: Record<string, string[]> | null; favourites: string[] } {
+    if (p.quiz_status !== 'submitted') return { answers: [], tags: null, favourites: [] };
     let h = 0;
     for (const ch of p.user_id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     const chapter = (key: string) => chapters.find((c) => c.key === key)?.title ?? key;
-    return questions.map((qn, i) => {
-      const opts = 'options' in qn && Array.isArray(qn.options) ? (qn.options as Array<{ label: string }>) : [];
-      const pick = (n: number) => opts.length ? opts[(h + i * 7 + n * 3) % opts.length]!.label : '';
-      return {
-        key: qn.key, chapter: chapter(qn.chapter), prompt: qn.prompt, kind: qn.kind,
-        scale: qn.kind === 'scale' ? ((h + i * 13) % 21) * 5 : null,
-        options: qn.kind === 'scale' ? [] : qn.kind === 'multi' ? [pick(0), pick(1)].filter((x, j, a) => a.indexOf(x) === j) : [pick(0)],
-      };
+    const tags: Record<string, string[]> = {};
+    const favourites: string[] = [];
+    const answers = questions.map((qn, i): QuizAnswerDTO => {
+      const base = { key: qn.key, chapter: chapter(qn.chapter), prompt: qn.prompt, kind: qn.kind, scale: null, options: [] as string[] };
+      if (qn.required === false && (h + i) % 3 === 0) return { ...base, skipped: true };
+      if (qn.kind === 'text') return { ...base, text: MOCK_JOBS[(h + i) % MOCK_JOBS.length]! };
+      const all = qn.options ?? [];
+      // mostly ordinary picks; now and then the stand-alone option ("i don't drink or smoke")
+      const solo = all.filter((o) => o.exclusive);
+      const picked: ContentOption[] = [];
+      if (solo.length && (h + i) % 5 === 0) picked.push(solo[(h + i) % solo.length]!);
+      const opts = all.filter((o) => !o.exclusive);
+      const want = qn.kind === 'multi' || qn.kind === 'search' ? Math.min(2, qn.maxSelect ?? 1) : 1;
+      if (!picked.length) {
+        for (let k = 0; picked.length < want && k < opts.length; k++) {
+          const o = opts[(h + i * 7 + k * 3) % opts.length]!;
+          if (!picked.includes(o) && !(o.group && picked.some((x) => x.group === o.group))) picked.push(o);
+        }
+      }
+      for (const o of picked) {
+        for (const [dim, v] of Object.entries(o.tags ?? {})) {
+          for (const x of Array.isArray(v) ? v : [v]) if (!(tags[dim] ??= []).includes(x)) tags[dim].push(x);
+        }
+      }
+      if (qn.kind === 'search') favourites.push(...picked.map((o) => o.label));
+      return { ...base, options: picked.map((o) => (o.emoji ? `${o.emoji} ${o.label}` : o.label)) };
     });
+    return { answers, tags, favourites };
   }
 
   private personDetail(id: string): PersonDetailDTO {
@@ -1547,8 +1572,9 @@ export class MockAdminBackend implements AdminBackend {
       quiz: p.quiz_status ? {
         response_id: uid(`response-${p.user_id}`), status: p.quiz_status, started_at: p.quiz_started_at!, submitted_at: p.quiz_submitted_at,
         last_activity_at: p.quiz_submitted_at ?? p.quiz_started_at!, locked_at: p.quiz_locked_at,
-        result: p.quiz_status === 'submitted' ? { archetype: a ? { key: a.key, name: a.name, emoji: a.emoji, blurb: a.blurb } : undefined, traits: p.traits ?? undefined } : null,
-        answers: this.answers(p),
+        version: 2, current: true,
+        result: p.quiz_status === 'submitted' ? { archetype: a ? { key: a.key, name: a.name, emoji: a.emoji, blurb: a.blurb } : undefined, traits: p.traits ?? undefined, tags: this.quiz(p).tags ?? undefined, favourites: this.quiz(p).favourites } : null,
+        answers: this.quiz(p).answers,
       } : null,
       bookings: this.db.bookings.filter((b) => b.user_id === id).map((b) => this.bookingDTO(b)),
       payments: this.can('payments.read') ? this.db.payments.filter((x) => x.user_id === id).map((x) => this.paymentDTO(x)) : [],
@@ -1611,7 +1637,7 @@ export class MockAdminBackend implements AdminBackend {
     return JSON.stringify({
       exported_at: iso(this.now()), person: p,
       bookings: this.db.bookings.filter((b) => b.user_id === id), payments: this.db.payments.filter((x) => x.user_id === id),
-      interest: this.db.interest.filter((i) => i.user_id === id), quiz_answers: this.answers(p),
+      interest: this.db.interest.filter((i) => i.user_id === id), quiz_answers: this.quiz(p).answers,
     }, null, 2);
   }
 

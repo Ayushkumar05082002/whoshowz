@@ -1,6 +1,6 @@
 /** One person: profile (editable), quiz, bookings, payments, waitlist, notes, history, and account actions. */
 import { useState } from 'preact/hooks';
-import { AdminProfilePatch, type NotificationDTO, type PersonDetailDTO } from '@shared/admin-contract.ts';
+import { AdminProfilePatch, type NotificationDTO, type PersonDetailDTO, type QuizAnswerDTO } from '@shared/admin-contract.ts';
 import { AGE_BRACKETS, GENDERS, LANGUAGES, MAX_LANGUAGES, TABLE_PREFS } from '@shared/rules.ts';
 import { AGE_LABEL, GENDER_LABEL, SOURCE_LABEL, TABLE_PREF_LABEL, dayTime, download, errorText, inr, rel, words } from '../format.ts';
 import { setQueryData, useMutation, useQuery } from '../query.ts';
@@ -19,6 +19,15 @@ const TRAIT_ENDS: Record<string, [string, string]> = {
   energy: ['calm', 'loud'], depth: ['light', 'deep'], spontaneity: ['planner', 'spontaneous'],
   novelty: ['familiar', 'new'], directness: ['gentle', 'direct'], pace: ['slow', 'fast'],
 };
+
+/** One answer as hq reads it (v1 scales and choices, v2 text, own titles and skips). */
+function answerText(a: QuizAnswerDTO): string {
+  if (a.skipped) return 'skipped';
+  if (a.kind === 'scale') return `${a.scale} / 5`;
+  if (a.kind === 'text') return a.text ?? '—';
+  const all = [...a.options, ...(a.custom ?? []).map((c) => `${c} (own)`)];
+  return all.join(', ') || '—';
+}
 
 function TraitBars({ traits }: { traits: Record<string, number> }) {
   return (
@@ -200,12 +209,12 @@ export function Person({ id }: { id: string }) {
           p.quiz ? (
             <div class="detail-grid">
               <div class="detail-main">
-                <Card title={`answers (${p.quiz.answers.length})`}>
+                <Card title={`answers (${p.quiz.answers.length})${p.quiz.version ? ` · quiz v${p.quiz.version}${p.quiz.current === false ? ' (older version)' : ''}` : ''}`}>
                   <ol class="answers">
                     {p.quiz.answers.map((a) => (
                       <li key={a.key}>
                         <p class="answer-q">{a.prompt}</p>
-                        <p class="answer-a">{a.kind === 'scale' ? `${a.scale} / 5` : a.options.join(', ') || '—'}</p>
+                        <p class={a.skipped ? 'answer-a muted' : 'answer-a'}>{answerText(a)}</p>
                       </li>
                     ))}
                   </ol>
@@ -223,6 +232,9 @@ export function Person({ id }: { id: string }) {
                     </div>
                   ) : <p class="muted">not finished yet.</p>}
                   {result?.traits ? <TraitBars traits={result.traits} /> : null}
+                  {result?.favourites?.length ? (
+                    <p class="muted">favourites: {result.favourites.join(' · ')}</p>
+                  ) : null}
                   <Facts
                     items={[
                       ['status', <StatusPill status={p.quiz.status} />],

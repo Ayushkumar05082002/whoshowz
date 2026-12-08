@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import content from '@content/questionnaire.vibe.v1.json';
+import content from '@content/questionnaire.vibe.v2.json';
 import type { EventDTO, MyBookingDTO, ProfileDTO, ResultDTO } from '@shared/contract.ts';
 import {
   AGE_BRACKETS, BUILTIN_FORMATS, EVENT_KINDS, EVENT_SLUG_RE, EVENT_TAGS, LANGUAGES,

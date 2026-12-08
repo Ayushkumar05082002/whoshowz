@@ -11,6 +11,31 @@ export interface ChoiceItem {
   emoji?: string | null;
   badge?: string;
   selected?: boolean;
+  /** multi: picked on its own only ("prefer not to say") — picking it clears the rest. */
+  exclusive?: boolean;
+  /** multi: at most one pick per group (e.g. one drinking habit). */
+  group?: string | null;
+}
+
+/** "skip this one" on optional questions. */
+export interface SkipOption {
+  label: string;
+  onSkip: () => void;
+}
+
+/** A "skip this one" link on its own row (under one-tap choices). */
+export function skipRow(skip: SkipOption): HTMLElement {
+  return h('div', { class: 'fg-row fg-row-links' }, skipButton(skip));
+}
+
+function skipButton(skip: SkipOption, before?: () => void): HTMLButtonElement {
+  const btn = h('button', { class: 'fg-link fg-skip', attrs: { type: 'button' } }, h('span', { text: skip.label }));
+  btn.addEventListener('click', () => {
+    before?.();
+    btn.disabled = true;
+    skip.onSkip();
+  });
+  return btn;
 }
 
 const PICK_DELAY = 280;
@@ -82,7 +107,10 @@ export function thisOrThat(o: {
   return group;
 }
 
-/** Checkbox chips with a live counter and a continue button. */
+/**
+ * Checkbox chips with a live counter and a continue button. Stand-alone options ("prefer not to
+ * say") sit in their own row and clear the rest when picked; options in a group replace each other.
+ */
 export function multiChoice(o: {
   items: ChoiceItem[];
   min: number;
@@ -90,31 +118,56 @@ export function multiChoice(o: {
   labelledBy: string;
   hint: string;
   submitLabel: string;
+  help?: string | null;
+  skip?: SkipOption;
   onSubmit: (keys: string[]) => void;
 }): HTMLElement {
   const form = h('form', { class: 'fg-multi', attrs: { 'aria-labelledby': o.labelledBy, novalidate: true } });
   const chips = h('div', { class: 'fg-chips' });
+  const solo = h('div', { class: 'fg-chips fg-chips-solo' });
   const count = h('span', { class: 'fg-count', attrs: { 'aria-live': 'polite' } });
   const submit = h('button', { class: 'fg-go', attrs: { type: 'submit' } }, h('span', { text: o.submitLabel }), h('span', { class: 'fg-arrow', text: '→', attrs: { 'aria-hidden': 'true' } }));
   const boxes: HTMLInputElement[] = [];
+  const itemOf = new Map<HTMLInputElement, ChoiceItem>();
+  const picked = () => boxes.filter((b) => b.checked);
 
   const sync = () => {
-    const n = boxes.filter((b) => b.checked).length;
+    const n = picked().length;
     count.textContent = `${o.hint} · ${n}/${o.max}`;
     submit.disabled = n < o.min;
-    for (const b of boxes) b.disabled = !b.checked && n >= o.max;
+    const soloPicked = picked().some((b) => itemOf.get(b)!.exclusive);
+    for (const b of boxes) {
+      const it = itemOf.get(b)!;
+      // picks that replace another one are always allowed, even when full
+      const swaps = it.exclusive || soloPicked || (it.group != null && picked().some((x) => itemOf.get(x)!.group === it.group));
+      b.disabled = !b.checked && n >= o.max && !swaps;
+    }
     form.classList.toggle('is-full', n >= o.max);
   };
 
-  o.items.forEach((item, i) => {
+  const onChange = (input: HTMLInputElement) => {
+    const it = itemOf.get(input)!;
+    if (input.checked) {
+      for (const b of boxes) {
+        if (b === input || !b.checked) continue;
+        const other = itemOf.get(b)!;
+        if (it.exclusive || other.exclusive || (it.group != null && other.group === it.group)) b.checked = false;
+      }
+    }
+    sync();
+  };
+
+  const ordered = [...o.items.filter((x) => !x.exclusive), ...o.items.filter((x) => x.exclusive)];
+  ordered.forEach((item, i) => {
     const input = h('input', { attrs: { type: 'checkbox', name: 'opt', value: item.key, 'data-shortcut': i < 9 ? i + 1 : null } });
     input.checked = Boolean(item.selected);
-    input.addEventListener('change', sync);
+    itemOf.set(input, item);
+    input.addEventListener('change', () => onChange(input));
     boxes.push(input);
-    chips.append(
+    (item.exclusive ? solo : chips).append(
       h(
         'label',
-        { class: 'fg-chip', style: { '--i': String(i) } },
+        { class: item.exclusive ? 'fg-chip fg-chip-solo' : 'fg-chip', style: { '--i': String(i) } },
         input,
         item.emoji ? h('span', { class: 'fg-emo', text: item.emoji, attrs: { 'aria-hidden': 'true' } }) : null,
         h('span', { class: 'fg-label', text: item.label }),
@@ -124,13 +177,234 @@ export function multiChoice(o: {
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const keys = boxes.filter((b) => b.checked).map((b) => b.value);
+    const keys = picked().map((b) => b.value);
     if (keys.length < o.min || keys.length > o.max) return;
     submit.disabled = true;
     o.onSubmit(keys);
   });
-  form.append(chips, h('div', { class: 'fg-row' }, count, submit));
+  form.append(
+    chips,
+    solo.childElementCount ? solo : '',
+    o.help ? h('p', { class: 'fg-help', text: o.help }) : '',
+    h('div', { class: 'fg-row' }, count, h('div', { class: 'fg-row-go' }, o.skip ? skipButton(o.skip, () => (submit.disabled = true)) : null, submit)),
+  );
   sync();
+  return form;
+}
+
+/* ------------------------------------------------------------------ search */
+
+export interface SearchItem {
+  key: string;
+  label: string;
+  /** "2009 · movie · bollywood" */
+  meta?: string;
+}
+
+export interface SearchPick {
+  options: string[];
+  custom: string[];
+}
+
+let searchSeq = 0;
+
+/**
+ * Pick up to `max` titles from a long list by typing (an ARIA 1.2 combobox: the first match is
+ * highlighted, ↑/↓ move, Enter picks), or add your own when nothing fits. Picks show as removable
+ * chips above the box.
+ */
+export function searchPicker(o: {
+  labelledBy: string;
+  min: number;
+  max: number;
+  maxLength: number;
+  allowCustom: boolean;
+  placeholder: string;
+  help?: string | null;
+  featured: SearchItem[];
+  search: (query: string) => SearchItem[];
+  /** The listed item a typed title stands for (name or alias), if any. */
+  match: (text: string) => SearchItem | undefined;
+  /** Cleans a typed title ('' / null = nothing). */
+  clean: (text: string) => string | null;
+  /** Same-title test for own entries ("delhi-6" = "Delhi 6"). */
+  sameTitle: (a: string, b: string) => boolean;
+  selected: SearchItem[];
+  custom: string[];
+  text: {
+    hint: string;
+    featured: string;
+    results: string;
+    picks: string;
+    add: (title: string) => string;
+    none: string;
+    full: string;
+    own: string;
+    remove: (title: string) => string;
+    added: (title: string) => string;
+    removed: (title: string) => string;
+  };
+  submitLabel: string;
+  skip?: SkipOption;
+  onSubmit: (pick: SearchPick) => void;
+}): HTMLElement {
+  const uid = `fg-s-${++searchSeq}`;
+  type Pick = { key: string | null; label: string };
+  const picks: Pick[] = [...o.selected.map((s) => ({ key: s.key, label: s.label })), ...o.custom.map((c) => ({ key: null, label: c }))];
+
+  const form = h('form', { class: 'fg-search', attrs: { 'aria-labelledby': o.labelledBy, novalidate: true } });
+  const chosen = h('ul', { class: 'fg-picked', attrs: { 'aria-label': o.text.picks } });
+  const input = h('input', {
+    class: 'fg-input',
+    attrs: {
+      id: `${uid}-input`, type: 'text', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false',
+      'aria-controls': `${uid}-list`, 'aria-labelledby': o.labelledBy, 'aria-describedby': o.help ? `${uid}-help` : null,
+      autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search', maxlength: o.maxLength,
+      placeholder: o.placeholder,
+    },
+  });
+  const wrap = h('div', { class: 'fg-input-wrap fg-search-wrap' }, h('span', { class: 'fg-prefix', text: '🔎', attrs: { 'aria-hidden': 'true' } }), input);
+  const caption = h('p', { class: 'fg-search-cap', attrs: { id: `${uid}-cap` } });
+  const list = h('ul', { class: 'fg-results', attrs: { id: `${uid}-list`, role: 'listbox', 'aria-labelledby': `${uid}-cap` } });
+  const status = h('p', { class: 'fg-sr', attrs: { 'aria-live': 'polite' } });
+  const count = h('span', { class: 'fg-count', attrs: { 'aria-live': 'polite' } });
+  const submit = h('button', { class: 'fg-go', attrs: { type: 'submit' } }, h('span', { text: o.submitLabel }), h('span', { class: 'fg-arrow', text: '→', attrs: { 'aria-hidden': 'true' } }));
+
+  type Row = { el: HTMLElement; run: () => void };
+  let rows: Row[] = [];
+  let active = -1;
+
+  const setActive = (i: number) => {
+    active = rows.length ? (i + rows.length) % rows.length : -1;
+    rows.forEach((r, j) => r.el.setAttribute('aria-selected', String(j === active)));
+    const cur = rows[active];
+    if (cur) {
+      input.setAttribute('aria-activedescendant', cur.el.id);
+      cur.el.scrollIntoView?.({ block: 'nearest' });
+    } else {
+      input.removeAttribute('aria-activedescendant');
+    }
+  };
+
+  const option = (id: string, cls: string, run: () => void, ...kids: Array<Node | string | null>): Row => {
+    const el = h('li', { class: cls, attrs: { id, role: 'option', 'aria-selected': 'false' } }, ...kids);
+    // pointerdown keeps focus in the box (no keyboard flicker on phones); click does the work
+    el.addEventListener('pointerdown', (e) => e.preventDefault());
+    el.addEventListener('click', run);
+    return { el, run };
+  };
+
+  const isPicked = (it: SearchItem) => picks.some((p) => p.key === it.key);
+
+  const renderList = () => {
+    const full = picks.length >= o.max;
+    const query = input.value;
+    const typed = o.clean(query);
+    rows = [];
+    input.disabled = full;
+    input.placeholder = full ? o.text.full : o.placeholder;
+    wrap.classList.toggle('is-full', full);
+    if (full) {
+      list.replaceChildren();
+      list.hidden = true;
+      caption.textContent = '';
+      input.setAttribute('aria-expanded', 'false');
+      setActive(-1);
+      return;
+    }
+    const items = (typed ? o.search(query) : o.featured).filter((it) => !isPicked(it));
+    caption.textContent = typed ? o.text.results : o.text.featured;
+    items.forEach((it, i) => {
+      rows.push(option(`${uid}-o${i}`, 'fg-result', () => choose(it), h('span', { class: 'fg-label', text: it.label }), it.meta ? h('span', { class: 'fg-result-meta', text: it.meta }) : null));
+    });
+    if (typed && o.allowCustom && !o.match(typed)) {
+      rows.push(option(`${uid}-add`, 'fg-result fg-result-add', () => addOwn(typed), h('span', { class: 'fg-label', text: o.text.add(typed) })));
+    }
+    list.replaceChildren(...rows.map((r) => r.el));
+    list.hidden = rows.length === 0; // a listbox holds options only; "nothing found" goes in the caption
+    if (typed && !rows.length) caption.textContent = o.text.none;
+    input.setAttribute('aria-expanded', String(rows.length > 0));
+    setActive(typed && rows.length ? 0 : -1);
+  };
+
+  const renderPicks = () => {
+    chosen.replaceChildren(
+      ...picks.map((p, i) => {
+        const x = h('button', { class: 'fg-pick-x', text: '×', attrs: { type: 'button', 'aria-label': o.text.remove(p.label) } });
+        x.addEventListener('click', () => {
+          picks.splice(i, 1);
+          status.textContent = o.text.removed(p.label);
+          refresh();
+          input.focus();
+        });
+        return h('li', { class: p.key ? 'fg-pick' : 'fg-pick fg-pick-own' }, h('span', { class: 'fg-label', text: p.label }), p.key ? null : h('span', { class: 'fg-pick-tag', text: o.text.own }), x);
+      }),
+    );
+    chosen.hidden = picks.length === 0;
+    count.textContent = `${o.text.hint} · ${picks.length}/${o.max}`;
+    submit.disabled = picks.length < Math.max(1, o.min) || picks.length > o.max;
+  };
+
+  const refresh = () => {
+    renderPicks();
+    renderList();
+  };
+
+  const added = (label: string) => {
+    input.value = '';
+    status.textContent = o.text.added(label);
+    refresh();
+    if (picks.length >= o.max) submit.focus();
+    else input.focus();
+  };
+
+  function choose(it: SearchItem) {
+    if (picks.length >= o.max) return;
+    if (!isPicked(it)) picks.push({ key: it.key, label: it.label });
+    added(it.label);
+  }
+
+  function addOwn(title: string) {
+    if (picks.length >= o.max) return;
+    const listed = o.match(title);
+    if (listed) return choose(listed);
+    if (!picks.some((p) => !p.key && o.sameTitle(p.label, title))) picks.push({ key: null, label: title.slice(0, o.maxLength) });
+    added(title);
+  }
+
+  input.addEventListener('input', renderList);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!rows.length) return;
+      e.preventDefault();
+      setActive(active < 0 ? (e.key === 'ArrowDown' ? 0 : rows.length - 1) : active + (e.key === 'ArrowDown' ? 1 : -1));
+    } else if (e.key === 'Enter') {
+      e.preventDefault(); // never submits the form from the search box
+      rows[active]?.run();
+    } else if (e.key === 'Escape' && input.value) {
+      e.preventDefault();
+      e.stopPropagation(); // clears the box instead of closing the dialog
+      input.value = '';
+      renderList();
+    }
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (submit.disabled) return;
+    submit.disabled = true;
+    o.onSubmit({ options: picks.filter((p) => p.key).map((p) => p.key!), custom: picks.filter((p) => !p.key).map((p) => p.label) });
+  });
+
+  form.append(
+    chosen,
+    wrap,
+    o.help ? h('p', { class: 'fg-help', attrs: { id: `${uid}-help` } }, rich(o.help)) : '',
+    h('div', { class: 'fg-results-wrap' }, caption, list),
+    status,
+    h('div', { class: 'fg-row' }, count, h('div', { class: 'fg-row-go' }, o.skip ? skipButton(o.skip, () => (submit.disabled = true)) : null, submit)),
+  );
+  refresh();
   return form;
 }
 
@@ -196,7 +470,11 @@ export function textField(o: {
   maxLength?: number;
   prefix?: string;
   help?: string;
+  /** Default: 'words' when type is 'text', else 'off'. */
+  autocapitalize?: string;
   submitLabel: string;
+  /** Optional questions: a "skip this one" link under the field. */
+  skip?: SkipOption;
   validate?: (v: string) => string | null;
   onSubmit: (v: string, handle: FieldHandle) => void;
 }): FieldHandle {
@@ -212,7 +490,7 @@ export function textField(o: {
       maxlength: o.maxLength,
       enterkeyhint: 'go',
       spellcheck: 'false',
-      autocapitalize: o.type === 'text' ? 'words' : 'off',
+      autocapitalize: o.autocapitalize ?? (o.type === 'text' ? 'words' : 'off'),
       'aria-describedby': `${uid}-err${o.help ? ` ${uid}-help` : ''}`,
       'aria-labelledby': o.labelledBy,
       'aria-label': o.labelledBy ? null : o.label,
@@ -227,6 +505,7 @@ export function textField(o: {
     h('div', { class: 'fg-input-wrap' }, o.prefix ? h('span', { class: 'fg-prefix', text: o.prefix, attrs: { 'aria-hidden': 'true' } }) : null, input, go),
     err,
     o.help ? h('p', { class: 'fg-help', text: o.help, attrs: { id: `${uid}-help` } }) : null,
+    o.skip ? h('div', { class: 'fg-row fg-row-links' }, skipButton(o.skip, () => (go.disabled = true))) : null,
   );
   const handle: FieldHandle = {
     el: form,

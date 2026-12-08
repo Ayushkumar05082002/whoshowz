@@ -89,8 +89,10 @@ begin
 end;
 $$;
 
--- Answers every question of the published questionnaire with the given option keys
--- (question_key → option key, or array for multi, or number for scale). Missing keys get the first option.
+-- Answers every question of the response's questionnaire. p_picks maps question_key →
+--   option key · array of keys (multi/search) · number (scale) · string (text) ·
+--   {"options": [...], "custom": [...]} (search with own entries) · null (skip an optional question).
+-- Missing keys get the first option (text: "Product designer").
 create function pg_temp.answer_all(p_user uuid, p_response uuid, p_picks jsonb default '{}') returns void
 language plpgsql as $$
 declare
@@ -106,13 +108,38 @@ begin
     order by qs.position
   loop
     v_pick := p_picks -> q.key;
-    if q.kind = 'scale' then
+    if p_picks ? q.key and jsonb_typeof(v_pick) = 'null' then
+      perform api.save_answer(p_user, p_response, q.key, p_skip => true);
+    elsif q.kind = 'scale' then
       perform api.save_answer(p_user, p_response, q.key, null, coalesce((v_pick)::integer, q.scale_max), null);
+    elsif q.kind = 'text' then
+      perform api.save_answer(p_user, p_response, q.key, p_text => coalesce(p_picks ->> q.key, 'Product designer'));
+    elsif jsonb_typeof(v_pick) = 'object' then
+      perform api.save_answer(p_user, p_response, q.key,
+        array(select jsonb_array_elements_text(coalesce(v_pick -> 'options', '[]'))),
+        p_custom => array(select jsonb_array_elements_text(coalesce(v_pick -> 'custom', '[]'))));
     elsif jsonb_typeof(v_pick) = 'array' then
       perform api.save_answer(p_user, p_response, q.key, array(select jsonb_array_elements_text(v_pick)), null, null);
     else
       perform api.save_answer(p_user, p_response, q.key, array[coalesce(v_pick ->> 0, p_picks ->> q.key, q.first_option)], null, null);
     end if;
   end loop;
+end;
+$$;
+
+-- Someone who took the quiz before it changed: a submitted response pinned to an older (archived)
+-- version of the vibe questionnaire, answered like answer_all does. Returns the response id.
+create function pg_temp.legacy_response(p_user uuid, p_version integer default 1, p_picks jsonb default '{}') returns uuid
+language plpgsql as $$
+declare
+  v_resp uuid;
+begin
+  insert into public.responses (user_id, questionnaire_id)
+  select p_user, id from public.questionnaires where slug = 'vibe' and version = p_version
+  returning id into v_resp;
+  perform pg_temp.answer_all(p_user, v_resp, p_picks);
+  perform pg_temp.make_ready(p_user);
+  perform api.submit_response(p_user, v_resp);
+  return v_resp;
 end;
 $$;

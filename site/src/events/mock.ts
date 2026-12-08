@@ -28,7 +28,12 @@ interface FroggyUser {
   isAnonymous: boolean;
   profile: ProfileDTO | null;
   response: ResponseDTO | null;
+  /** A submitted response to an older quiz version (it still counts). */
+  previous?: ResponseDTO | null;
 }
+
+/** Has a quiz that counts: this version's, or an older one's. */
+const quizDone = (u: FroggyUser): boolean => u.response?.status === 'submitted' || u.previous?.status === 'submitted';
 
 interface MockBooking extends BookingDTO {
   userId: string;
@@ -132,7 +137,11 @@ export class MockEventsBackend implements EventsBackend {
     await this.tick();
     const u = this.user();
     if (!u) return null;
-    return viewerFromMe({ user: { id: u.id, isAnonymous: u.isAnonymous, email: u.email }, profile: u.profile, response: u.response });
+    const p = u.previous?.status === 'submitted' ? u.previous : null;
+    return viewerFromMe({
+      user: { id: u.id, isAnonymous: u.isAnonymous, email: u.email }, profile: u.profile, response: u.response,
+      previous: p && { id: p.id, version: p.version, submittedAt: p.submittedAt ?? p.startedAt, result: p.result },
+    });
   }
 
   async myBookings(): Promise<MyBookingDTO[]> {
@@ -156,7 +165,7 @@ export class MockEventsBackend implements EventsBackend {
     void source;
     const u = this.me();
     if (u.isAnonymous) throw new ApiError(403, 'account_required', 'verified_email_required');
-    if (u.response?.status !== 'submitted') throw new ApiError(403, 'quiz_required', 'quiz_required');
+    if (!quizDone(u)) throw new ApiError(403, 'quiz_required', 'quiz_required');
     const s = this.sample(eventId);
     const now = this.clock();
     if (now >= Date.parse(s.info.bookingClosesAt)) throw new ApiError(409, 'booking_closed', 'booking_closed');
@@ -267,7 +276,7 @@ export class MockEventsBackend implements EventsBackend {
     await this.tick();
     const u = this.me();
     if (u.isAnonymous) throw new ApiError(403, 'account_required', 'verified_email_required');
-    if (u.response?.status !== 'submitted') throw new ApiError(403, 'quiz_required', 'quiz_required');
+    if (!quizDone(u)) throw new ApiError(403, 'quiz_required', 'quiz_required');
     this.sample(eventId);
     const st = this.state();
     const k = `${u.id}:${eventId}`;

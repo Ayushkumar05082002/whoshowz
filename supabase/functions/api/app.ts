@@ -408,6 +408,10 @@ export function createApp(deps: Deps) {
       p_option_keys: body.options ?? null,
       p_scale_value: body.scale ?? null,
       p_next_key: body.next ?? null,
+      // v2 answer kinds; sent only when used, so plain answers make the same call as before
+      ...(body.custom !== undefined ? { p_custom: body.custom } : {}),
+      ...(body.text !== undefined ? { p_text: body.text } : {}),
+      ...(body.skip ? { p_skip: true } : {}),
     });
     noStore(c);
     return c.json(result);

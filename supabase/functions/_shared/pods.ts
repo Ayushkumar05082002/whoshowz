@@ -7,7 +7,8 @@
  *         table isn't seated with men (both scored so high they're only broken when there's
  *         no way round it, and then flagged)
  *   soft  age brackets close together · no lone woman or lone man at a mixed table ·
- *         each table's energy near the event's average · at most two of one archetype
+ *         each table's energy near the event's average · at most two of one archetype ·
+ *         nobody who doesn't drink is the only one at a table of drinkers (quiz v2)
  *
  * Method: a snake draft by energy (so tables start balanced), then pairwise swaps between tables
  * while any swap lowers the total cost.
@@ -23,10 +24,12 @@ export interface PodGuest {
   archetype: string | null;
   /** Asked for women-only tables (profile table_pref). */
   womenOnly?: boolean;
+  /** The quiz's drinking answer (v2): no · social · regular. null/missing = unknown or not shared. */
+  drinks?: string | null;
 }
 
 export interface PodWarning {
-  code: 'no_common_language' | 'women_only' | 'lone_gender' | 'wide_ages' | 'archetype_heavy' | 'size';
+  code: 'no_common_language' | 'women_only' | 'lone_gender' | 'wide_ages' | 'archetype_heavy' | 'lone_non_drinker' | 'size';
   text: string;
 }
 
@@ -61,6 +64,13 @@ export function commonLanguages(members: readonly PodGuest[]): string[] {
 
 const mean = (xs: number[]): number | null => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
+/** One person who doesn't drink, with two or more who do (unknowns don't count either way). */
+function loneNonDrinker(members: readonly PodGuest[]): boolean {
+  const no = members.filter((m) => m.drinks === 'no').length;
+  const yes = members.filter((m) => m.drinks === 'social' || m.drinks === 'regular').length;
+  return no === 1 && yes >= 2;
+}
+
 export function podHealth(members: readonly PodGuest[], opts: { podSize: number; targetSize?: number }): PodHealth {
   const langs = commonLanguages(members);
   const women = members.filter((m) => m.gender === 'woman').length;
@@ -80,6 +90,7 @@ export function podHealth(members: readonly PodGuest[], opts: { podSize: number;
   if (ageSpread >= 2) warnings.push({ code: 'wide_ages', text: 'ages far apart' });
   const heavy = [...archetypes.entries()].filter(([, n]) => n > 2);
   if (heavy.length) warnings.push({ code: 'archetype_heavy', text: `${heavy[0]![1]}× the same archetype` });
+  if (loneNonDrinker(members)) warnings.push({ code: 'lone_non_drinker', text: 'only one non-drinker' });
   const target = opts.targetSize ?? opts.podSize;
   if (members.length && (members.length < Math.max(2, target - 2) || members.length > target + 2)) {
     warnings.push({ code: 'size', text: `${members.length} people (aim for ${target})` });
@@ -104,6 +115,7 @@ export function podCost(members: readonly PodGuest[], targetEnergy: number | nul
   const counts = new Map<string, number>();
   for (const m of members) if (m.archetype) counts.set(m.archetype, (counts.get(m.archetype) ?? 0) + 1);
   for (const n of counts.values()) if (n > 2) cost += (n - 2) * 2;
+  if (loneNonDrinker(members)) cost += 3;
   return cost;
 }
 

@@ -8,7 +8,8 @@ import {
   POD_SIZE, REFUND_REASONS, RULES_VERSION, TABLE_PREFS, VOID_REASONS,
   isValidEmail, isValidName, showsTablePref, toE164,
 } from '@shared/rules.ts';
-import content from '@content/questionnaire.vibe.v1.json';
+import contentV1 from '@content/questionnaire.vibe.v1.json';
+import content from '@content/questionnaire.vibe.v2.json';
 
 describe('toE164', () => {
   it.each([
@@ -127,8 +128,8 @@ describe('events: rules.ts ↔ SQL stay in sync', () => {
     expect(table('events')).toContain(`slug ~ '${EVENT_SLUG_RE.source}'`);
   });
 
-  it("event tags are the quiz's own tag vocabulary (interests, scenes, intent, group)", () => {
-    const doc = content as unknown as { questions: Array<{ options?: Array<{ tags?: Record<string, string | string[]> }> }> };
+  type Doc = { questions: Array<{ options?: Array<{ tags?: Record<string, string | string[]> }> }> };
+  const vocabOf = (doc: Doc) => {
     const vocab = new Set<string>();
     for (const q of doc.questions) {
       for (const o of q.options ?? []) {
@@ -137,6 +138,17 @@ describe('events: rules.ts ↔ SQL stay in sync', () => {
         }
       }
     }
-    expect([...EVENT_TAGS].sort()).toEqual([...vocab].sort());
+    return vocab;
+  };
+
+  it("event tags are the quiz's own tag vocabulary (interests, scenes, intent, group)", () => {
+    expect([...EVENT_TAGS].sort()).toEqual([...vocabOf(contentV1 as unknown as Doc)].sort());
+  });
+
+  it('the v2 questions tag people only with words events use (so matching keeps working)', () => {
+    const v2 = vocabOf(content as unknown as Doc);
+    expect([...v2].filter((t) => !(EVENT_TAGS as readonly string[]).includes(t))).toEqual([]);
+    // v2 asks nothing about art, wanting "people like me", or what they hope to find (crew, romance, new city)
+    expect(EVENT_TAGS.filter((t) => !v2.has(t)).sort()).toEqual(["art", "crew", "new_city", "romance", "similar"]);
   });
 });

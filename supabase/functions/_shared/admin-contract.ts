@@ -441,6 +441,8 @@ export interface RosterGuestDTO {
   age_bracket: string | null; gender: string | null; table_pref: string | null; languages: string[];
   archetype: { key: string; name: string; emoji: string } | null;
   traits: Record<string, number> | null;
+  /** Quiz tags (interests, drinks, smokes, genres…); missing from older servers. */
+  tags?: Record<string, string[]> | null;
   pod_id: string | null; pod_label: string | null;
 }
 
@@ -491,6 +493,12 @@ export interface PersonDTO {
 
 export interface QuizAnswerDTO {
   key: string; chapter: string; prompt: string; kind: string; scale: number | null; options: string[];
+  /** text questions (e.g. job title). */
+  text?: string | null;
+  /** search questions: own entries (not in the list). */
+  custom?: string[];
+  /** an optional question passed over. */
+  skipped?: boolean;
 }
 
 export interface PersonDetailDTO extends Omit<PersonDTO, 'bookings'> {
@@ -498,7 +506,12 @@ export interface PersonDetailDTO extends Omit<PersonDTO, 'bookings'> {
   quiz: {
     response_id: string; status: string; started_at: string; submitted_at: string | null; last_activity_at: string;
     locked_at: string | null;
-    result: { archetype?: { key: string; name: string; emoji: string; blurb?: string }; traits?: Record<string, number>; tags?: Record<string, unknown> } | null;
+    /** Questionnaire version answered; `current` = it's the published one. Missing from older servers. */
+    version?: number; current?: boolean;
+    result: {
+      archetype?: { key: string; name: string; emoji: string; blurb?: string }; traits?: Record<string, number>;
+      tags?: Record<string, unknown>; favourites?: string[];
+    } | null;
     answers: QuizAnswerDTO[];
   } | null;
   bookings: AdminBookingDTO[];
