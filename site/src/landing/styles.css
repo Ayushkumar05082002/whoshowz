@@ -78,9 +78,7 @@ main > section { overflow-x: clip; }
 .progress i { display: block; height: 100%; background: var(--neon); transform-origin: 0 50%; transform: scaleX(0); }
 
 .logo { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.55rem; letter-spacing: -.045em; line-height: 1; }
-.logo-mark { width: 30px; height: 30px; color: var(--neon); transition: transform .8s var(--spring); }
-.logo:hover .logo-mark { transform: rotate(135deg); }
-.logo-word b { color: var(--neon); font-weight: 800; }
+.logo-img { display: block; height: 44px; width: auto; }
 
 .nav-links { display: flex; gap: clamp(16px, 2.4vw, 34px); }
 .nav-links a {
@@ -106,7 +104,7 @@ main > section { overflow-x: clip; }
 .burger span:first-child { top: 18px; }
 .burger span:last-child { top: 26px; }
 .menu-open .nav-inner { background: transparent; border-color: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.menu-open .logo, .menu-open .logo-mark, .menu-open .logo-word b { color: var(--ink); }
+.menu-open .logo { color: var(--ink); }
 .menu-open .burger { background: var(--ink); }
 .menu-open .burger span { background: var(--neon); }
 .menu-open .progress { opacity: 0; }
