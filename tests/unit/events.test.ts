@@ -205,8 +205,9 @@ describe('events: eligibility mirrors api.hold_seat', () => {
     expect(ineligible(drinks, person({ ageBracket: null }))).toBe('age');
     expect(ineligible(drinks, person({ ageBracket: '30_34' }))).toBeNull();
   });
-  it('a shared language', () => {
-    expect(ineligible({ ...t, languages: ['punjabi'] }, person())).toBe('language');
+  it("language never blocks a seat (it only ranks picks)", () => {
+    const punjabi = { ...t, languages: ['punjabi'] };
+    expect(ineligible(punjabi, person())).toBeNull();
     expect(ineligible(t, person({ languages: ['hindi', 'urdu'] }))).toBeNull();
   });
   it("nobody signed in: everyone's welcome to look", () => {

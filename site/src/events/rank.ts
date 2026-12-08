@@ -2,7 +2,7 @@
  * Froggy's picks, computed in the browser from the quiz result (so the events list stays one
  * public, cacheable response). Pure: no DOM, no clock.
  *
- *   eligibility  mirrors api.hold_seat (women-only, age, a shared language)
+ *   eligibility  mirrors api.hold_seat (women-only, age). language only ranks, it never blocks
  *   fit          .40 trait fit + .35 tag overlap + .25 archetype (+.10 women-only, if asked for)
  *   picks        top 3 bookable in the next 14 days, spread across formats and days
  *   reasons      at most 2 per event, only from parts of the score that actually fired
@@ -18,14 +18,13 @@ export interface Person {
   tablePref: string | null;
 }
 
-export type Ineligible = 'women_only' | 'age' | 'language';
+export type Ineligible = 'women_only' | 'age';
 
 /** Why this person can't take a seat here (null = they can, or we don't know who they are yet). */
-export function ineligible(e: Pick<EventInfoDTO, 'womenOnly' | 'ageBrackets' | 'languages'>, p: Person | null): Ineligible | null {
+export function ineligible(e: Pick<EventInfoDTO, 'womenOnly' | 'ageBrackets'>, p: Person | null): Ineligible | null {
   if (!p) return null;
   if (e.womenOnly && (p.gender ?? 'man') === 'man') return 'women_only';
   if (e.ageBrackets && (!p.ageBracket || !e.ageBrackets.includes(p.ageBracket))) return 'age';
-  if (!p.languages.some((l) => e.languages.includes(l))) return 'language';
   return null;
 }
 

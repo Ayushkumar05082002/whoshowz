@@ -95,7 +95,7 @@ select pg_temp.throws($$ select api.hold_seat(pg_temp.k('m1'), pg_temp.k('women'
 select pg_temp.is(pg_temp.error_of($$ select api.hold_seat(pg_temp.k('m1'), pg_temp.k('women')) $$),
   'WSB03 not_eligible / women_only', '… and the reason travels in the detail');
 select pg_temp.throws($$ select api.hold_seat(pg_temp.k('w1'), pg_temp.k('over25')) $$, 'WSB03', 'outside the age brackets → WSB03');
-select pg_temp.throws($$ select api.hold_seat(pg_temp.k('w1'), pg_temp.k('tamil')) $$, 'WSB03', 'no shared language → WSB03');
+select pg_temp.lives($$ select api.hold_seat(pg_temp.k('w1'), pg_temp.k('tamil')) $$, 'no shared language still holds (language only ranks, never blocks)');
 select pg_temp.lives($$ select api.hold_seat(pg_temp.k('m1'), pg_temp.k('over25')) $$, 'inside the age brackets holds fine');
 select pg_temp.lives($$ select api.hold_seat(pg_temp.k('nb'), pg_temp.k('women')) $$, 'women-only tables are open to everyone but men');
 

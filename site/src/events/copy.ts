@@ -118,7 +118,6 @@ export function reasonText(r: Reason): string {
 export const INELIGIBLE: Record<Ineligible, string> = {
   women_only: "this one's a women-only table 💛",
   age: "this one's for a different age group",
-  language: "this table speaks a language you didn't pick",
 };
 
 export function badgeText(b: Badge, now: number): string {
