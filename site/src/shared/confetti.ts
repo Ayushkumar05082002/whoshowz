@@ -1,6 +1,6 @@
 import { reducedMotion } from './dom.ts';
 
-const COLORS = ['#F4F83A', '#1B9FF5', '#FFFFFF', '#0B0B0C', '#E4EA12'];
+const COLORS = ['#FFE903', '#1B9FF5', '#FFFFFF', '#0B0B0C', '#EEDB04'];
 
 interface Bit {
   el: HTMLElement;
@@ -27,7 +27,7 @@ export function confetti(x: number, y: number, n = 60, host: HTMLElement = docum
     const s = 6 + Math.random() * 8;
     el.style.width = `${s}px`;
     el.style.height = `${s * (0.4 + Math.random() * 0.6)}px`;
-    el.style.background = COLORS[(Math.random() * COLORS.length) | 0] ?? '#F4F83A';
+    el.style.background = COLORS[(Math.random() * COLORS.length) | 0] ?? '#FFE903';
     host.appendChild(el);
     const a = Math.random() * Math.PI * 2;
     const v = 5 + Math.random() * 9;

@@ -7,7 +7,7 @@
 
 :root {
   --ink: #0B0B0C;
-  --neon: #F4F83A;
+  --neon: #FFE903;
   --sky: #1B9FF5;
   --sky-deep: #0A74D6;
 
@@ -254,7 +254,7 @@ details summary { cursor: pointer; }
 .btn-primary {
   background: var(--neon); color: var(--ink); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); font-weight: 800;
 }
-.btn-primary:hover { background: #F8FB6B; border-color: var(--ink); }
+.btn-primary:hover { background: #FFED64; border-color: var(--ink); }
 .btn-primary:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
 .btn-primary:disabled { box-shadow: none; }
 .btn-primary .spinner { border-color: var(--ink); border-right-color: transparent; }

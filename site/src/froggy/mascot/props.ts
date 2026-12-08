@@ -5,8 +5,8 @@
 import { EYE_GAP, EYES_MID } from './geometry.ts';
 
 const INK = '#0B0B0C';
-const NEON = '#F4F83A';
-const NEON2 = '#E4EA12';
+const NEON = '#FFE903';
+const NEON2 = '#EEDB04';
 const SKY = '#1B9FF5';
 const PINK = '#FF5C8A';
 

@@ -18,7 +18,7 @@ const SAFE_HREF = /^https:\/\/[^\s"'<>\\]+$/;
 
 const BRAND = {
   ink: '#0B0B0C',
-  neon: '#F4F83A',
+  neon: '#FFE903',
   canvas: '#F5F6F8',
   link: '#0A74D6',
   muted: '#5B5F6B',

@@ -379,7 +379,7 @@ initFroggyLauncher();
 
 /* ---------------- easter eggs ---------------- */
 // eslint-disable-next-line no-console -- the console easter egg is the point
-console.log('%cyou found the kitchen 👀', 'background:#F4F83A;color:#0B0B0C;font-weight:800;font-size:14px;padding:6px 14px;border-radius:100px');
+console.log('%cyou found the kitchen 👀', 'background:#FFE903;color:#0B0B0C;font-weight:800;font-size:14px;padding:6px 14px;border-radius:100px');
 let typed = '';
 addEventListener('keydown', (e) => {
   const active = document.activeElement;

@@ -342,7 +342,7 @@ html.fg-lock { overflow: hidden; }
   transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink);
 }
 .fg-opt:active, .fg-tot-card:active, .fg-rule:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
-.fg-opt[aria-pressed="true"], .fg-tot-card[aria-pressed="true"] { background: #FDFFC4; }
+.fg-opt[aria-pressed="true"], .fg-tot-card[aria-pressed="true"] { background: #FDF5BA; }
 .fg-opt.picked, .fg-tot-card.picked { background: var(--neon); transform: scale(1.02); }
 .is-picked > button:not(.picked) { opacity: .45; pointer-events: none; }
 
@@ -431,7 +431,7 @@ html.fg-lock { overflow: hidden; }
   font-weight: 800; line-height: 1.2; cursor: pointer;
   transition: transform .2s var(--spring), box-shadow .2s var(--ease), background-color .15s;
 }
-.fg-result:hover, .fg-result[aria-selected="true"] { background: #FDFFC4; transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
+.fg-result:hover, .fg-result[aria-selected="true"] { background: #FDF5BA; transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
 .fg-result-meta { font-weight: 600; font-size: .8rem; color: rgba(11, 11, 12, .62); }
 .fg-result-add { border-style: dashed; background: rgba(255, 255, 255, .92); }
 
@@ -574,7 +574,7 @@ html.fg-lock { overflow: hidden; }
   font: 900 1.7rem/1 var(--f-sans); color: var(--ink);
   caret-color: var(--sky);
 }
-.fg-otp-box:focus { outline: none; background: #FDFFC4; box-shadow: 0 0 0 4px var(--neon), 3px 3px 0 var(--ink); }
+.fg-otp-box:focus { outline: none; background: #FDF5BA; box-shadow: 0 0 0 4px var(--neon), 3px 3px 0 var(--ink); }
 .fg-otp.has-error .fg-otp-box { border-color: #B0003A; }
 
 /* rules */

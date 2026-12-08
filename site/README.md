@@ -97,7 +97,7 @@ stores filters in the URL. Sign-in is an email code, then an authenticator code.
 
 ## Brand
 
-- Colours: sky `#1B9FF5`, neon `#F4F83A`, ink `#0B0B0C`, white, sampled from the reference images.
+- Colours: sky `#1B9FF5`, neon `#FFE903`, ink `#0B0B0C`, white, sampled from the reference images.
   Froggy's sky gradient is `#1397FC → #1BA1FD → #7ACCFC`, sampled from the cloud art.
 - Type: **Inter Tight** black italic for display and bold for body; **Fraunces** italic for accent words.
 - Froggy's style: comic. White bubbles with a 3px ink outline and a hard offset shadow; the user's replies in neon.

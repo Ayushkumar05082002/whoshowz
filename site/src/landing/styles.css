@@ -183,8 +183,8 @@ main > section { overflow-x: clip; }
 .hero-photo::before { content: ""; position: absolute; inset: -100vh 0 50%; z-index: 0; pointer-events: none; background: var(--sky-grad); }
 @keyframes photoIn { from { opacity: 0; transform: scale(1.06); } }
 
-.pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--neon); box-shadow: 0 0 0 0 rgba(244, 248, 58, .7); animation: pulse 1.8s infinite; flex-shrink: 0; }
-@keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(244, 248, 58, 0); } 100% { box-shadow: 0 0 0 0 rgba(244, 248, 58, 0); } }
+.pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--neon); box-shadow: 0 0 0 0 rgba(255, 233, 3, .7); animation: pulse 1.8s infinite; flex-shrink: 0; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(255, 233, 3, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 233, 3, 0); } }
 
 .hero-title {
   position: relative; z-index: 2;
@@ -285,7 +285,7 @@ main > section { overflow-x: clip; }
 }
 .statement .serif { color: var(--neon); font-weight: 600; letter-spacing: -.05em; }
 .statement .wd { color: rgba(255, 255, 255, .3); transition: color .35s var(--ease); }
-.statement .serif .wd { color: rgba(244, 248, 58, .32); }
+.statement .serif .wd { color: rgba(255, 233, 3, .32); }
 .statement .wd.on { color: var(--white); }
 .statement .serif .wd.on { color: var(--neon); }
 
@@ -721,7 +721,7 @@ main > section { overflow-x: clip; }
   border-radius: var(--r-xl);
   padding: clamp(26px, 3vw, 38px);
   transform: rotate(2.5deg);
-  box-shadow: 0 40px 80px -30px rgba(244, 248, 58, .25);
+  box-shadow: 0 40px 80px -30px rgba(255, 233, 3, .25);
   transition: transform .6s var(--spring);
 }
 .ticket:hover { transform: rotate(0deg) scale(1.02); }
