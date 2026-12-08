@@ -422,7 +422,6 @@
 .sheet-step-when { font-weight: 600; font-size: .88rem; color: var(--soft); }
 .sheet-policy b { padding: 0 3px; border-radius: 3px; background: var(--neon); }
 .sheet-small { font-size: .88rem; color: var(--soft); }
-.sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 14px; }
 .sheet-act {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 9px 13px; border-radius: 999px;
@@ -431,28 +430,32 @@
 }
 .sheet-act:hover { background: #f4f4f6; }
 
+/* two rows, whatever the button says: [when · price / policy] over a full-width action */
 .sheet-bar {
-  display: flex; align-items: center; gap: 10px 12px;
+  display: grid; gap: 10px;
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
   background: var(--white); border-top: var(--line) solid var(--ink);
 }
-.sheet-bar-meta { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
-.sheet-bar-meta b { font-weight: 900; font-size: .95rem; }
-.sheet-bar-meta small { font-weight: 600; font-size: .74rem; color: var(--soft); }
-.sheet-bar-actions { flex: none; display: flex; align-items: center; gap: 12px; }
-.sheet-cta { border: var(--line) solid var(--ink); box-shadow: 3px 3px 0 var(--ink); font-weight: 900; font-variant-numeric: tabular-nums; }
+.sheet-bar-meta {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px;
+  line-height: 1.25;
+}
+.sheet-bar-when, .sheet-bar-price { font-weight: 900; font-size: .95rem; white-space: nowrap; }
+.sheet-bar-when { overflow: hidden; text-overflow: ellipsis; }
+.sheet-bar-price { text-align: right; font-variant-numeric: tabular-nums; }
+.sheet-bar-policy { grid-column: 1 / -1; font-weight: 600; font-size: .74rem; color: var(--soft); }
+.sheet-bar-actions { display: flex; align-items: center; gap: 12px; }
+.sheet-cta {
+  flex: 1; min-width: 0; white-space: normal; text-align: center; line-height: 1.15;
+  border: var(--line) solid var(--ink); box-shadow: 3px 3px 0 var(--ink); font-weight: 900; font-variant-numeric: tabular-nums;
+}
 .sheet-cta:active { box-shadow: 0 0 0 var(--ink); transform: translate(2px, 2px); }
 .sheet-cta[data-kind="in"] { --bg: var(--ink); --fg: var(--neon); }
 .sheet-cta[data-kind="closed"], .sheet-cta[data-kind="ineligible"], .sheet-cta[data-kind="notified"] { --bg: #ececef; box-shadow: none; }
 .sheet-cta[aria-busy="true"] { cursor: progress; opacity: .8; }
 .sheet-cta:disabled { cursor: not-allowed; }
 .sheet-letgo { font-weight: 800; font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 460px) {
-  .sheet-bar { flex-wrap: wrap; }
-  .sheet-bar-actions { width: 100%; }
-  .sheet-cta { flex: 1; }
-}
-.sheet .toast { bottom: calc(100px + env(safe-area-inset-bottom)); }
+.sheet .toast { bottom: calc(140px + env(safe-area-inset-bottom)); }
 
 /* ---------- filters sheet ---------- */
 .filters {

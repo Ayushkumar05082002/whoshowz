@@ -348,8 +348,6 @@ function drawSheet(): void {
   if (!e) return;
   const now = Date.now();
   const info = cardInfo(e);
-  const venue = info.booking?.event.venue ?? e.venue;
-  const cal = calendarFor(e, venue);
   renderSheet(sheet, e, {
     now,
     booking: info.booking,
@@ -360,9 +358,6 @@ function drawSheet(): void {
     onCta: () => void onCta(),
     onLetGo: () => void letGo(),
     onClose: closeSheet,
-    onShare: () => void share(e),
-    onCalendar: () => downloadIcs(cal, `${e.slug}.ics`),
-    googleCalendarUrl: googleCalendarUrl(cal),
   });
 }
 

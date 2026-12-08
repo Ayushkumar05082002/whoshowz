@@ -64,9 +64,6 @@ export interface SheetContext {
   onCta: () => void;
   onLetGo: () => void;
   onClose: () => void;
-  onShare: () => void;
-  onCalendar: () => void;
-  googleCalendarUrl: string;
 }
 
 const section = (title: string, ...children: Array<Node | string | null | false>) =>
@@ -152,13 +149,6 @@ export function renderSheet(dialog: HTMLDialogElement, e: EventDTO, c: SheetCont
       h('p', { class: 'sheet-p', text: `🏙 ${COPY.sheetPublic}` }),
       h('p', { class: 'sheet-p sheet-small' }, `🚩 ${COPY.sheetReport} `, h('a', { class: 'sheet-link', attrs: { href: '/legal/refunds/' }, text: 'refund policy' })),
     ),
-    h(
-      'div',
-      { class: 'sheet-actions' },
-      h('button', { class: 'sheet-act', attrs: { type: 'button' }, text: `💬 ${COPY.sheetShare}`, on: { click: c.onShare } }),
-      h('button', { class: 'sheet-act', attrs: { type: 'button' }, text: `🗓 ${COPY.sheetCalendar}`, on: { click: c.onCalendar } }),
-      h('a', { class: 'sheet-act', attrs: { href: c.googleCalendarUrl, target: '_blank', rel: 'noopener' }, text: 'google calendar ↗' }),
-    ),
   );
 
   const media = h(
@@ -176,8 +166,9 @@ export function renderSheet(dialog: HTMLDialogElement, e: EventDTO, c: SheetCont
     h(
       'div',
       { class: 'sheet-bar-meta' },
-      h('b', { text: `${dayLabel(e.startsAt, c.now)} ${timeLabel(e.startsAt)} · ${price}` }),
-      h('small', { text: COPY.sheetBarPolicy }),
+      h('time', { class: 'sheet-bar-when', attrs: { datetime: e.startsAt }, text: `${dayLabel(e.startsAt, c.now)} · ${timeLabel(e.startsAt)}` }),
+      h('b', { class: 'sheet-bar-price', text: price }),
+      h('small', { class: 'sheet-bar-policy', text: COPY.sheetBarPolicy }),
     ),
     h(
       'div',
