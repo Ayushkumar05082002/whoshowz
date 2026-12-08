@@ -20,7 +20,7 @@ const COVERS = {
   dinner: 'dinner.jpg',
   drinks: 'patio.jpg',
   cafe: 'crowd-sky.jpg', // placeholder: there's no café photo yet (586 px wide, so the 800 is upscaled)
-  activity: 'friends-skyward-1491.jpg',
+  activity: 'friends-skyward-1672.jpg',
   after_party: 'dancefloor.jpg',
 };
 const WIDTHS = [480, 800];

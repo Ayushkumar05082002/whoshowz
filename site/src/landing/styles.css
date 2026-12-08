@@ -137,22 +137,25 @@ main > section { overflow-x: clip; }
 
 /* =========================================================
    HERO
-   exactly one screen: headline across the top over the sky, the photo full-width
-   below it. The photo sits as low as it can (its bottom on the hero's bottom),
-   but never so high that the headline covers the top girl's eyes (31.5% down
-   the photo); on wide, short screens that rule wins and the photo's lower edge
-   runs off under the tapes instead. Sky carries on above the photo.
+   one screen: headline across the top over the sky, the 16:9 photo full-width
+   below it. The photo's bottom always sits on the hero's bottom (its edge tucked
+   under the tapes), so the people and hands are never cropped. The headline must
+   stay above the top girl's eyes (--eyes, 30% down the photo): on wide, short
+   screens where it wouldn't, the hero grows a little past the fold instead.
+   Sky carries on above the photo.
    ========================================================= */
 .hero {
-  --sky-grad: linear-gradient(90deg, #4AA9F7, #44A3F6 40%, #73BBFC); /* sampled from the photo's top edge */
+  --sky-grad: linear-gradient(90deg, #379BEF, #2E95F0 50%, #419DEF 80%, #56A8F1 90%, #91C4F7); /* sampled from the photo's top edge */
   --pad-top: calc(var(--nav-h) + clamp(4px, 2vh, 24px));
   --title-fs: clamp(3.2rem, 5.3vw, 5.4rem);
   --title-lines: 2;
-  --ph: 70.77vw;  /* photo height: full width at its natural 1491×1055 shape */
-  --ph-x: 50%;    /* horizontal focus when the photo is cropped */
+  --head-b: calc(var(--pad-top) + var(--title-lines) * .9 * var(--title-fs) + 20px); /* headline's bottom + a gap */
+  --ph: 56.28vw;  /* photo height: full width at its natural 1672×941 shape */
+  --ph-x: 50%;    /* horizontal focus when the photo is cropped at the sides */
+  --eyes: .30;    /* the top girl's eyes, as a fraction of the photo's height */
   position: relative;
   display: flex;
-  min-height: max(100svh, 560px);
+  min-height: max(100svh, 560px, calc(var(--head-b) + (1 - var(--eyes)) * var(--ph)));
   padding-top: var(--pad-top);
   overflow: clip;
   background: var(--sky-grad);
@@ -164,16 +167,13 @@ main > section { overflow-x: clip; }
   left: calc(50% - 50vw);
   width: 100vw;
   height: var(--ph);
-  top: max(
-    calc(var(--pad-top) + var(--title-lines) * .9 * var(--title-fs) + 20px - .315 * var(--ph)),
-    calc(100% - var(--ph))
-  );
+  top: calc(100% - var(--ph));
 }
 .hero-photo picture { display: block; height: 100%; }
 .hero-photo img {
   position: relative; z-index: 1;
   width: 100%; height: 100%;
-  object-fit: cover; object-position: var(--ph-x) 50%;
+  object-fit: cover; object-position: var(--ph-x) 100%; /* any vertical crop trims sky, never the bottom */
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 12%);
   transform-origin: 50% 100%; /* the intro zoom grows up into the masked sky */
@@ -882,13 +882,15 @@ details[open] .ans { animation: ansIn .45s var(--ease); }
   .nav { padding-top: 10px; }
   .nav-cta .pill { display: none; }
 
-  /* phones: six-line headline; the photo is cropped a little at the sides
-     (keeping all four faces) so the people stay a usable size */
+  /* phones: six-line headline; the photo is cropped at the sides (keeping all
+     four faces) so the people stay a usable size. Its top-right corner (light
+     cloud) is cropped away, so the sky skips that last light stop. */
   .hero {
+    --sky-grad: linear-gradient(90deg, #379BEF, #2E95F0 50%, #419DEF 80%, #56A8F1);
     --title-fs: clamp(3rem, 14.5vw, 5.6rem);
     --title-lines: 6;
-    --ph: max(70.8vw, min(102vw, 460px));
-    --ph-x: 80%;
+    --ph: max(56.28vw, min(92vw, 420px));
+    --ph-x: 66%;
   }
   .hero-title .seg { display: block; }
   /* tablets: "turning strangers" and "into friends" each fit on one line → four lines
