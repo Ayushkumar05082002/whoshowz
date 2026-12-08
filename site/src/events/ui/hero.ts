@@ -1,6 +1,6 @@
 /**
  * The top of the page: who it's for and what to do next.
- *   public    "this week in new delhi ncr" + froggy's "get your picks in ~4 min"
+ *   public    "upcoming tables in new delhi ncr" + froggy's "get your picks in ~4 min"
  *   resume    the same, with "you're 9/14 in"
  *   personal  the vibe card from the quiz + froggy's picks (one big, two beside it)
  * site/events/index.html is the public hero, and its inline script paints the personal one from

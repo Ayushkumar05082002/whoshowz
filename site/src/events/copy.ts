@@ -144,7 +144,7 @@ const CITY_NAMES: Record<string, string> = {
 export const cityLabel = (slug: string): string => CITY_NAMES[slug] ?? slug.replace(/-/g, ' ');
 
 export const COPY = {
-  heroPublicKicker: 'this week in {city}',
+  heroPublicKicker: 'upcoming tables in {city}',
   heroPublicTitle: 'tables worth *showing up* for',
   heroPublicSub: 'dinners, drinks & side quests with five strangers froggy matched to you. one price, all-in.',
   heroPersonalKicker: "froggy's picks · {city}",
