@@ -76,10 +76,14 @@ export function eventCard(e: EventDTO, o: CardOptions): HTMLElement {
       attrs: {
         src: cover.src,
         srcset: cover.srcset,
-        // rendered widths: picks are 1–2 columns from 900px; the list is 2 columns from 680px, 3 from 1100px
+        // rendered widths: the list is 2 columns from 680px, 3 from 1100px. Picks: a swipeable row
+        // on phones; from 680px the top pick goes wide; from 1100px it's the big one on the left and
+        // the other two sit beside it with the photo on their left.
         sizes: o.variant === 'list'
           ? '(min-width: 1100px) 410px, (min-width: 680px) 46vw, 92vw'
-          : `(min-width: 900px) ${o.variant === 'hero' ? 700 : 620}px, 92vw`,
+          : o.variant === 'hero'
+            ? '(min-width: 1100px) 730px, (min-width: 680px) 50vw, 86vw'
+            : '(min-width: 1100px) 240px, (min-width: 680px) 46vw, 86vw',
         alt: '',
         width: 480,
         height: 300,

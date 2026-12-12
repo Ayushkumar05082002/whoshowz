@@ -63,7 +63,9 @@ function formatChips(root: HTMLElement, formats: readonly string[], on: ListHand
 }
 
 /**
- * Builds the chip row once; later calls only sync pressed states (so focus never jumps). The
+ * Builds the filter dock once; later calls only sync pressed states (so focus never jumps). The
+ * dock holds "when" (a segmented control), "what" (category chips, which scroll sideways when
+ * there's no room) and "filters" — one row on wide screens, two below (see events.css). The
  * "what" chips are rebuilt only when the set of formats changes (hq added or retired one).
  */
 export function renderChips(f: Filters, on: ListHandlers, formats: readonly string[]): void {
@@ -71,12 +73,12 @@ export function renderChips(f: Filters, on: ListHandlers, formats: readonly stri
   if (!root.childElementCount) {
     const when = h(
       'div',
-      { class: 'chip-group', attrs: { role: 'group', 'aria-label': 'when' } },
+      { class: 'chip-group chip-when', attrs: { role: 'group', 'aria-label': 'when' } },
       ...DAY_FILTERS.map((d) => chip(DAY_LABEL[d], { day: d }, () => on.onFilters({ ...current(root), day: d }))),
     );
     const what = h(
       'div',
-      { class: 'chip-group', attrs: { role: 'group', 'aria-label': 'what' } },
+      { class: 'chip-group chip-what', attrs: { role: 'group', 'aria-label': 'what' } },
       ...formatChips(root, formats, on),
     );
     const more = h(
@@ -86,7 +88,7 @@ export function renderChips(f: Filters, on: ListHandlers, formats: readonly stri
       h('span', { class: 'chip-n', attrs: { hidden: true } }),
     );
     what.dataset.group = 'what';
-    root.append(h('div', { class: 'wrap chip-row' }, when, h('span', { class: 'chip-sep', attrs: { 'aria-hidden': 'true' } }), what, more));
+    root.append(h('div', { class: 'wrap chip-dock' }, when, h('span', { class: 'chip-sep', attrs: { 'aria-hidden': 'true' } }), what, more));
     root.dataset.formats = formats.join(',');
   } else if (root.dataset.formats !== formats.join(',')) {
     const what = root.querySelector<HTMLElement>('[data-group="what"]')!;
